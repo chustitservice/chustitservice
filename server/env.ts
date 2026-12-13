@@ -1,4 +1,4 @@
-/** Server muhit oʻzgaruvchilari. Vercel'da process.env, dev serverda Vite loadEnv beradi. */
+/** Server muhit oʻzgaruvchilari. Render'da process.env, dev serverda Vite loadEnv beradi. */
 export type Env = {
   MONGODB_URI?: string;
   MONGODB_DB?: string;

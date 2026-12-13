@@ -1,16 +1,30 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
+/**
+ * Yangi deploy'dan keyin eski tabda qolgan foydalanuvchi oʻchirilgan chunk'ni soʻrashi mumkin —
+ * bunday holda sahifani bir marta qayta yuklaymiz.
+ */
+export function reloadOnStaleChunk<T>(load: () => Promise<T>) {
+  return () => load().then(m => { sessionStorage.removeItem('cit_chunk_reload'); return m; }).catch(err => {
+    if (!sessionStorage.getItem('cit_chunk_reload')) {
+      sessionStorage.setItem('cit_chunk_reload', '1');
+      location.reload();
+    }
+    throw err;
+  });
+}
+
 /** Sahifa modullari: lazy() va parda vaqtida oldindan yuklash uchun bir xil funksiya */
 export const loaders = {
-  '/xizmatlar': () => import('../pages/Services'),
-  '/akademiya': () => import('../pages/Academy'),
-  '/natijalar': () => import('../pages/Results'),
-  '/jamoa': () => import('../pages/Team'),
-  '/haqida': () => import('../pages/About'),
-  '/aloqa': () => import('../pages/Contact'),
+  '/xizmatlar': reloadOnStaleChunk(() => import('../pages/Services')),
+  '/akademiya': reloadOnStaleChunk(() => import('../pages/Academy')),
+  '/natijalar': reloadOnStaleChunk(() => import('../pages/Results')),
+  '/jamoa': reloadOnStaleChunk(() => import('../pages/Team')),
+  '/haqida': reloadOnStaleChunk(() => import('../pages/About')),
+  '/aloqa': reloadOnStaleChunk(() => import('../pages/Contact')),
 } as const;
 
-export const notFoundLoader = () => import('../pages/NotFound');
+export const notFoundLoader = reloadOnStaleChunk(() => import('../pages/NotFound'));
 
 export const pages = Object.fromEntries(
   Object.entries(loaders).map(([path, load]) => [path, lazy(load)]),

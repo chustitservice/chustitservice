@@ -38,7 +38,12 @@ app.use('/assets/*', serveStatic({
   root,
   onFound: (_p, c) => { c.header('Cache-Control', 'public, max-age=31536000, immutable'); },
 }));
-app.use('*', serveStatic({ root }));
+// Yoʻq asset — 404 (HTML qaytarilsa, eski tabdagi brauzer JS xatosiga uchraydi)
+app.get('/assets/*', c => c.text('Topilmadi', 404));
+app.use('*', serveStatic({
+  root,
+  onFound: (p, c) => { if (p.endsWith('.html')) c.header('Cache-Control', 'no-cache'); },
+}));
 
 // SPA: qolgan barcha sahifalar index.html (har doim yangisi)
 app.get('*', serveStatic({

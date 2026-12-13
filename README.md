@@ -6,8 +6,9 @@ React 19 + TypeScript + Vite, animatsiyalar: GSAP 3.13 (ScrollTrigger, SplitText
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # tayyor fayllar dist/ papkasida
+npm run dev      # http://localhost:5173 (sayt + API + admin)
+npm run build    # dist/ (sayt) va dist-server/ (server)
+npm start        # production server: PORT yoki 3000
 ```
 
 ## Sahifalar
@@ -40,9 +41,9 @@ Jamoa rasmlari: `public/team/ism.jpg` ga qoʻying va `photo: '/team/ism.jpg'` de
 - `shared/schema.ts` — kontent sxemasi (admin formalari shundan yasaladi)
 - `shared/site.ts` — sayt kontentini yigʻish
 - `src/admin/*` — admin panel interfeysi
-- `api/handler.ts` — Vercel serverless funksiyasi (barcha `/api/*`)
+- `server/node.ts` — production server: `dist/` dagi saytni va `/api/*` ni bitta jarayonda beradi
+- `render.yaml` — Render Blueprint (hosting sozlamalari)
 - `src/pages/*` — sahifalar, `src/lib/transition.tsx` — sahifalararo parda animatsiyasi
-- `vercel.json` — SPA marshrutlari uchun
 - `static-v1/` — birinchi statik versiya (arxiv)
 
 ## Admin panel
@@ -76,11 +77,18 @@ oʻquvchilar bazasi ham shu tuzilmaga (alohida kolleksiya + API yoʻli) qoʻshil
 **Lokal (sinov):** `.env` da `USE_MEMORY_DB=1`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` boʻlsa,
 `npm run dev` xotiradagi MongoDB bilan ishlaydi (birinchi marta ~900 MB MongoDB binari yuklanadi; qayta ishga tushirganda maʼlumotlar oʻchadi).
 
-**Production (Vercel):**
-1. **MongoDB Atlas** da bepul klaster yarating → Database Access'da foydalanuvchi → Network Access'da `0.0.0.0/0` (Vercel IP'lari oʻzgaruvchan) → Connect → Drivers'dan URI ni oling.
-2. **Cloudinary** da roʻyxatdan oʻting → Dashboard'dan Cloud name, API key, API secret.
-3. Vercel → loyiha → **Settings → Environment Variables** ga `.env.example` dagi barcha oʻzgaruvchilarni qoʻshing (`USE_MEMORY_DB` dan tashqari).
-4. Deploy qiling, `/admin` ga `ADMIN_EMAIL`/`ADMIN_PASSWORD` bilan kiring, “Kontentni yuklash” ni bosing va parolni Profil sahifasida almashtiring.
+**Production (Render):** sayt, API va admin panel bitta Node servisida ishlaydi.
+1. **MongoDB Atlas:** Network Access'da `0.0.0.0/0` boʻlsin (Render IP'lari oʻzgaruvchan).
+2. Loyihani GitHub'ga yuklang (`.env` yuklanmaydi — `.gitignore` da).
+3. Render → **New → Blueprint** → repozitoriyni tanlang. `render.yaml` dagi sozlamalar avtomatik olinadi:
+   build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/health`, region Frankfurt.
+4. Render soʻragan oʻzgaruvchilarga `.env` dagi qiymatlarni kiriting: `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+   `CLOUDINARY_*`, `TELEGRAM_*`. `SESSION_SECRET` ni Render oʻzi yaratadi.
+5. Deploy tugagach `https://<servis-nomi>.onrender.com/admin` ga kiring. Kontent allaqachon bazada boʻlsa “Kontentni yuklash” chiqmaydi.
+6. Oʻz domeningiz uchun: Render → Settings → **Custom Domains** → masalan `chustit.uz`, DNS'da koʻrsatilgan yozuvlarni qoʻshing (SSL avtomatik).
+
+**Tarif:** `free` — 15 daqiqa tashrif boʻlmasa servis uxlaydi, keyingi ochilish ~50 soniya. Doimiy tez ishlash uchun
+`render.yaml` da `plan: starter` qiling yoki Render panelida tarifni oʻzgartiring.
 
 ## Aloqa formasini Telegram botga ulash
 
@@ -114,13 +122,8 @@ TELEGRAM_CHAT_ID=-1001234567890
 
 `npm run dev` ni qayta ishga tushiring va formani sinab koʻring.
 
-### 4. Hostingga joylash (Vercel)
-1. Loyihani GitHub'ga yuklang va Vercel'da import qiling (Framework: Vite).
-2. **Settings → Environment Variables** boʻlimiga `TELEGRAM_BOT_TOKEN` va `TELEGRAM_CHAT_ID` qoʻshing.
-3. Deploy qiling — `api/lead.ts` avtomatik `/api/lead` funksiyasiga aylanadi.
-
-Boshqa hosting (oʻz serveringiz, Netlify, Cloudflare) uchun `server/lead.ts` dagi `handleLead(request, env)` funksiyasini
-oʻsha platformaning handleriga ulang — u standart `Request`/`Response` bilan ishlaydi.
+### 4. Hostingda
+`TELEGRAM_BOT_TOKEN` va `TELEGRAM_CHAT_ID` ni Render → Environment boʻlimiga qoʻshing.
 
 ### Himoya
 - Ism va telefon serverda ham tekshiriladi, matn uzunligi cheklangan, HTML belgilar zararsizlantiriladi.

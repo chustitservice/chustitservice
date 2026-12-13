@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import App from './App';
 import { ContentProvider, Splash } from './lib/content';
+import { reloadOnStaleChunk } from './lib/routes';
 import './styles/global.css';
 import './styles/pages.css';
 
 // Admin panel alohida yuklanadi — sayt tashrifchilari uning kodini yuklamaydi
-const AdminApp = lazy(() => import('./admin/AdminApp'));
+const AdminApp = lazy(reloadOnStaleChunk(() => import('./admin/AdminApp')));
 
 // Scroll holatini oʻzimiz boshqaramiz (Lenis + sahifa oʻtishlari)
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

@@ -53,7 +53,7 @@ export default function MediaPage() {
 
       {noCloud && (
         <div className="adm-alert adm-alert-amber">
-          <strong>Cloudinary sozlanmagan.</strong> Vercel loyiha sozlamalariga CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY va CLOUDINARY_API_SECRET qoʻshing.
+          <strong>Cloudinary sozlanmagan.</strong> Render → Environment boʻlimiga CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY va CLOUDINARY_API_SECRET qoʻshing.
         </div>
       )}
 
