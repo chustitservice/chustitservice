@@ -46,7 +46,7 @@ export function Footer() {
       <ChustKnife className="footer-knife" />
 
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} {company.legal}. Barcha huquqlar himoyalangan.</p>
+        <p>© {new Date().getFullYear()} {company.legal}. Barcha huquqlar himoyalangan.{company.stir && ` STIR ${company.stir}.`}</p>
         <p>Naqshlar Chust doʻppisi va Chust pichogʻidan ilhomlangan.</p>
       </div>
     </footer>

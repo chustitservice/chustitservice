@@ -3,6 +3,7 @@ import { gsap, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
 import { TLink } from './TLink';
 import { DoppiEmblem } from './motifs';
 import { useContent } from '../lib/content';
+import { TrustBadge } from './Documents';
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -23,7 +24,7 @@ export function Hero() {
         .from('.dp-dot', { scale: 0, transformOrigin: '50% 50%', duration: .35, stagger: .025 }, 1.4)
         .from('.dp-star', { scale: 0, rotation: -90, transformOrigin: '50% 50%', duration: .9, ease: 'back.out(2)' }, 1.45)
         .from(split.lines, { yPercent: 110, duration: 1.05, stagger: .1 }, .1)
-        .from('.hero-lead, .hero-actions > *', { y: 26, opacity: 0, duration: .8, stagger: .08 }, .55)
+        .from('.hero-lead, .hero-actions > *, .trust-badge', { y: 26, opacity: 0, duration: .8, stagger: .08 }, .55)
         .from('.hero-note', { opacity: 0, duration: .8 }, 1.6)
         .from('.nav', { y: -24, opacity: 0, duration: .7 }, .3);
 
@@ -59,6 +60,7 @@ export function Hero() {
           <TLink to="/aloqa" className="btn btn-saffron">Loyiha haqida gaplashish</TLink>
           <TLink to="/akademiya" className="btn btn-ghost">Akademiya kurslari</TLink>
         </div>
+        <TrustBadge />
       </div>
 
       <figure className="hero-figure">

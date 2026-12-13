@@ -297,6 +297,21 @@ export function createApp(env: Env) {
     return c.json({ ok: true });
   });
 
+  // Bazaga keyinroq qoʻshilgan boʻlim (masalan, Hujjatlar) uchun standart elementlarni yuklash
+  app.post('/admin/items/:col/defaults', withDef, async c => {
+    const def = getCollection(param(c, 'col'))!;
+    const items = c.get('db').collection('items');
+    if (await items.countDocuments({ collection: def.key })) return c.json({ error: 'Bu boʻlimda allaqachon elementlar bor.' }, 409);
+    const docs = (defaultCollections[def.key] ?? []).map((item, i) => {
+      const { demo, ...data } = item;
+      return { collection: def.key, order: i, published: !demo, data, createdAt: now(), updatedAt: now(), updatedBy: c.get('session').name };
+    });
+    if (!docs.length) return c.json({ error: 'Bu boʻlim uchun standart elementlar yoʻq.' }, 404);
+    await items.insertMany(docs);
+    await log(c, 'Standart elementlarni yukladi', def.title, `${docs.length} ta`);
+    return c.json({ ok: true, count: docs.length });
+  });
+
   app.post('/admin/items/:col/reorder', withDef, async c => {
     const def = getCollection(param(c, 'col'))!;
     const { ids } = await readJson(c);

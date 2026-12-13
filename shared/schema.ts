@@ -139,6 +139,20 @@ export const collections: CollectionDef[] = [
     ],
   },
   {
+    key: 'documents', title: 'Hujjatlar', titleField: 'title', subtitleField: 'number', imageField: 'image', group: 'Kompaniya',
+    hint: 'Guvohnoma, litsenziya va sertifikatlar — saytda “Rasmiy hujjatlar” boʻlimida koʻrinadi.',
+    fields: [
+      { name: 'title', label: 'Nomi', type: 'text', required: true, max: 80, help: 'Masalan: IT Park rezidenti' },
+      { name: 'issuer', label: 'Kim tomonidan berilgan', type: 'text', required: true, max: 160 },
+      { name: 'number', label: 'Raqami', type: 'text', max: 40 },
+      { name: 'date', label: 'Sanasi', type: 'text', max: 20, help: 'KK.OO.YYYY' },
+      { name: 'text', label: 'Qisqa izoh', type: 'textarea', max: 300 },
+      { name: 'image', label: 'Hujjat rasmi', type: 'image', required: true },
+      { name: 'file', label: 'PDF havolasi', type: 'url', help: 'Ixtiyoriy: hujjatning PDF nusxasi' },
+      { name: 'verifyUrl', label: 'Tekshirish havolasi', type: 'url', help: 'Ixtiyoriy: hujjatni rasmiy saytda tekshirish manzili (QR koddagi havola)' },
+    ],
+  },
+  {
     key: 'milestones', title: 'Tarix', titleField: 'title', subtitleField: 'year', group: 'Kompaniya',
     fields: [
       { name: 'year', label: 'Yil', type: 'text', required: true, max: 12 },
@@ -162,6 +176,13 @@ export const settingsFields: { section: string; fields: Field[] }[] = [
       { name: 'phone', label: 'Telefon', type: 'text', required: true, max: 32, help: 'Masalan: +998 (69) 123-45-67' },
       { name: 'email', label: 'Elektron pochta', type: 'text', required: true, max: 80 },
       { name: 'hours', label: 'Ish vaqti', type: 'text', max: 80 },
+    ],
+  },
+  {
+    section: 'Rekvizitlar',
+    fields: [
+      { name: 'stir', label: 'STIR', type: 'text', max: 20 },
+      { name: 'legalAddress', label: 'Yuridik manzil', type: 'text', max: 200 },
     ],
   },
   {

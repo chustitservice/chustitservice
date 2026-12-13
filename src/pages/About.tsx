@@ -5,11 +5,12 @@ import { Mission } from '../components/Mission';
 import { ArchBand } from '../components/ArchBand';
 import { DoppiEmblem } from '../components/motifs';
 import { TLink } from '../components/TLink';
+import { Documents } from '../components/Documents';
 import { gsap, useGSAP, MOTION_OK } from '../lib/gsap';
 
 export default function About() {
   usePageTitle('Biz haqimizda', 'Chust IT Servis MCHJ — Chustdagi IT taʼlim markazi va raqamli yechimlar yaratuvchi IT-kompaniya.');
-  const { directions, milestones, values } = useContent();
+  const { directions, milestones, values, company } = useContent();
   const items = milestones;
   const root = useRef<HTMLDivElement>(null);
 
@@ -75,6 +76,19 @@ export default function About() {
           </ol>
         </section>
       )}
+
+      <Documents title="Hujjatlar va rekvizitlar" lead="Kompaniyamiz qonuniy roʻyxatdan oʻtgan va IT Park rezidenti. Hamkorlik yoki shartnoma uchun rekvizitlar quyida." />
+
+      <section className="requisites" aria-labelledby="req-h">
+        <h2 className="sr-only" id="req-h">Rekvizitlar</h2>
+        <dl className="req-list">
+          <div><dt>Toʻliq nomi</dt><dd>{company.legal}</dd></div>
+          {company.stir && <div><dt>STIR</dt><dd>{company.stir}</dd></div>}
+          {company.legalAddress && <div><dt>Yuridik manzil</dt><dd>{company.legalAddress}</dd></div>}
+          <div><dt>Telefon</dt><dd><a href={company.phoneHref}>{company.phone}</a></dd></div>
+          <div><dt>Elektron pochta</dt><dd><a href={`mailto:${company.email}`}>{company.email}</a></dd></div>
+        </dl>
+      </section>
 
       <section className="values values-ink" aria-labelledby="av-h">
         <h2 className="section-title" id="av-h">Qadriyatlarimiz</h2>

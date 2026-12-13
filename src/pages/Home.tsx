@@ -10,6 +10,7 @@ import { CTABand, Stats, usePageTitle, useReveal } from '../components/shared';
 import { TLink } from '../components/TLink';
 import { useContent } from '../lib/content';
 import { useGo } from '../lib/transition';
+import { Documents } from '../components/Documents';
 
 export default function Home() {
   usePageTitle('');
@@ -69,6 +70,7 @@ export default function Home() {
         </section>
       )}
 
+      <Documents />
       <Process />
       <CTABand />
     </>

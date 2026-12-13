@@ -367,3 +367,5 @@ a.adm-kpi:hover { box-shadow: 0 0 0 1.5px var(--a-cobalt); }
 @media (prefers-reduced-motion: reduce) {
   .adm *, .adm *::before { animation: none !important; transition: none !important; }
 }
+
+.adm-empty-actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }

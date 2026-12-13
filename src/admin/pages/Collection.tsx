@@ -92,6 +92,15 @@ function Editor({ def }: { def: CollectionDef }) {
   };
 
   const hidden = items?.filter(i => !i.published).length ?? 0;
+  const [seeding, setSeeding] = useState(false);
+  const loadDefaults = async () => {
+    setSeeding(true);
+    try {
+      const r = await api<{ count: number }>(`/admin/items/${def.key}/defaults`, { method: 'POST' });
+      toast(`${r.count} ta element yuklandi.`);
+      load();
+    } catch (e) { fail(e); } finally { setSeeding(false); }
+  };
 
   return (
     <>
@@ -112,7 +121,16 @@ function Editor({ def }: { def: CollectionDef }) {
       )}
 
       {!items ? <Loading /> : items.length === 0 ? (
-        <Empty title="Hali element yoʻq" action={!def.fixed && <Button onClick={() => setEditing('new')}>Birinchisini qoʻshish</Button>} />
+        <Empty
+          title="Hali element yoʻq"
+          text="Saytdagi standart elementlarni yuklab, keyin tahrirlashingiz yoki noldan qoʻshishingiz mumkin."
+          action={(
+            <div className="adm-empty-actions">
+              <Button variant="soft" onClick={loadDefaults} busy={seeding}>Standart elementlarni yuklash</Button>
+              {!def.fixed && <Button onClick={() => setEditing('new')}>Yangi qoʻshish</Button>}
+            </div>
+          )}
+        />
       ) : (
         <ul className="adm-rows">
           {shown.map(it => {

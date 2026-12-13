@@ -2,7 +2,7 @@
  * Saytga beriladigan kontent shakli. Server bazadan, mijoz esa statik fayldan (zaxira) yigʻadi.
  */
 import * as S from '../src/data/content';
-import type { CaseStudy, Course, Direction, Member, Milestone, Stat } from '../src/data/content';
+import type { CaseStudy, Course, Direction, Doc, Member, Milestone, Stat } from '../src/data/content';
 
 type Text = { title: string; text: string };
 type QA = { q: string; a: string };
@@ -11,6 +11,7 @@ export type SiteContent = {
   company: {
     name: string; legal: string; address: string; phone: string; phoneHref: string;
     email: string; hours: string; map: { embed: string; link: string };
+    stir: string; legalAddress: string;
   };
   socials: { label: string; url: string }[];
   hero: { title: string; lead: string };
@@ -29,6 +30,7 @@ export type SiteContent = {
   team: Member[];
   values: Text[];
   milestones: Milestone[];
+  documents: Doc[];
 };
 
 export type Settings = Record<string, string>;
@@ -43,6 +45,8 @@ export const defaultSettings: Settings = {
   phone: S.company.phone,
   email: S.company.email,
   hours: S.company.hours,
+  stir: S.company.stir,
+  legalAddress: S.company.legalAddress,
   heroTitle: S.hero.title,
   heroLead: S.hero.lead,
   mission: S.mission,
@@ -76,6 +80,7 @@ export const defaultCollections: Record<string, Item[]> = {
   ],
   values: S.values,
   milestones: S.milestones,
+  documents: S.documents,
 };
 
 /** Sozlamalar + kolleksiyalar → sayt kontenti */
@@ -95,6 +100,7 @@ export function buildSiteContent(settings: Settings, items: Record<string, Item[
     company: {
       name: st.name, legal: st.legal, address: st.address, phone: st.phone, phoneHref: phoneHref(st.phone),
       email: st.email, hours: st.hours, map: { embed: st.mapEmbed, link: st.mapLink },
+      stir: st.stir, legalAddress: st.legalAddress,
     },
     socials,
     hero: { title: st.heroTitle, lead: st.heroLead },
@@ -113,6 +119,7 @@ export function buildSiteContent(settings: Settings, items: Record<string, Item[
     team: members.filter(m => m.group === 'team'),
     values: list<Text>('values'),
     milestones: list<Milestone>('milestones'),
+    documents: list<Doc>('documents'),
   };
 }
 
