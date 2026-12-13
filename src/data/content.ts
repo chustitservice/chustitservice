@@ -14,10 +14,13 @@ export const company = {
   city: 'Chust shahri, Namangan viloyati',
   // TODO: aniq manzil, telefon, pochta va ish vaqtini kiriting
   address: 'Namangan viloyati, Chust shahri',
-  phone: '+998 (00) 000-00-00',
-  phoneHref: 'tel:+998000000000',
-  email: 'info@chustit.uz',
+  phone: '+998 (93) 305-35-08',
+  phoneHref: 'tel:+998933053508',
+  email: 'chustitservis@gmail.com',
   hours: 'Dushanba – Shanba, 9:00 – 18:00',
+  // Davlat roʻyxatidan oʻtganlik guvohnomasidan
+  stir: '311 381 787',
+  legalAddress: 'Namangan viloyati, Chust tumani, Varzik, Bolo MFY, Mustaqillik koʻchasi, 22-uy',
   map: {
     lat: 40.98414727,
     lng: 71.23057507,
@@ -301,6 +304,39 @@ export const milestones: Milestone[] = [
   { year: '20XX', title: 'Birinchi buyurtma loyihasi', text: 'Mahalliy tashkilot uchun birinchi veb-platformani topshirdik.', demo: true },
   { year: '20XX', title: 'Kiberxavfsizlik yoʻnalishi', text: 'Audit va axborot xavfsizligi xizmatlarini koʻrsata boshladik.', demo: true },
   { year: '20XX', title: 'Axborot tizimlari', text: 'Davlat va xususiy tashkilotlar uchun avtomatlashtirilgan tizimlar yaratishga oʻtdik.', demo: true },
+];
+
+/* ---------------- Rasmiy hujjatlar ---------------- */
+
+export type Doc = Demo & {
+  title: string;
+  issuer: string;
+  number: string;
+  date: string;
+  text: string;
+  image: string;
+  file?: string;
+  verifyUrl?: string;
+};
+
+export const documents: Doc[] = [
+  {
+    title: 'IT Park rezidenti',
+    issuer: 'Dasturiy mahsulotlar va axborot texnologiyalari texnologik parki direksiyasi',
+    number: '№3170',
+    date: '16.08.2024',
+    text: 'Texnopark rezidentlarining Yagona reestriga kiritilgan. Asos: direksiyaning 2024-yil 16-avgustdagi №14/23-son qarori.',
+    image: '/docs/it-park-rezident-guvohnoma.jpg',
+  },
+  {
+    title: 'Davlat roʻyxatidan oʻtganlik guvohnomasi',
+    issuer: 'Namangan viloyati, Chust tumani DXM',
+    number: '№2419548',
+    date: '07.06.2024',
+    text: 'Yuridik shaxs — masʼuliyati cheklangan jamiyat sifatida roʻyxatdan oʻtgan. STIR: 311 381 787.',
+    image: '/docs/davlat-royxati-guvohnoma.jpg',
+    file: '/docs/davlat-royxati-guvohnoma.pdf',
+  },
 ];
 
 /* ---------------- Jarayon va FAQ ---------------- */
