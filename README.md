@@ -126,3 +126,4 @@ oʻsha platformaning handleriga ulang — u standart `Request`/`Response` bilan 
 - Ism va telefon serverda ham tekshiriladi, matn uzunligi cheklangan, HTML belgilar zararsizlantiriladi.
 - Koʻrinmas "honeypot" maydon spam-botlarni jim rad etadi.
 - Bir IP manzildan 10 daqiqada 5 tadan ortiq soʻrov qabul qilinmaydi.
+- 
