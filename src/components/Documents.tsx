@@ -15,10 +15,17 @@ export function Documents({ title = 'Rasmiy hujjatlar', lead, id = 'hujjatlar' }
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
-      gsap.from('.doc-paper', {
-        y: 60, rotation: (i: number) => (i % 2 ? 6 : -6), opacity: 0, duration: 1, stagger: .15, ease: 'expo.out',
-        scrollTrigger: { trigger: root.current, start: 'top 75%' },
-      });
+      // Kirish animatsiyasi butun kartani (li) harakatlantiradi, .doc-paper ga tegmaydi:
+      // qogʻozning qiyaligi, hover va transition faqat CSS'da qoladi, ziddiyat boʻlmaydi.
+      // fromTo + aniq yakuniy qiymatlar: effekt qayta ishga tushsa ham (StrictMode, qayta render)
+      // animatsiya oʻzining boshlangʻich holatini yakuniy deb oʻqib qotib qolmaydi.
+      gsap.fromTo('.doc',
+        { y: 60, rotation: (i: number) => (i % 2 ? 3 : -3), opacity: 0 },
+        {
+          y: 0, rotation: 0, opacity: 1, duration: 1, stagger: .15, ease: 'expo.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
+        });
     });
   }, { scope: root, dependencies: [documents.length] });
 
