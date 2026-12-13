@@ -6,6 +6,7 @@ import { ContentProvider, Splash } from './lib/content';
 import { reloadOnStaleChunk } from './lib/routes';
 import './styles/global.css';
 import './styles/pages.css';
+import './styles/mobile.css';
 
 // Admin panel alohida yuklanadi — sayt tashrifchilari uning kodini yuklamaydi
 const AdminApp = lazy(reloadOnStaleChunk(() => import('./admin/AdminApp')));

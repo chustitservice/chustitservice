@@ -1,0 +1,81 @@
+/* =====================================================================
+   Mobil moslashuv. global.css va pages.css dan keyin yuklanadi.
+   Asosiy qoidalar:
+   1. Grid ustunlari minmax(0, 1fr): `1fr` ichidagi eng uzun soʻz yoki
+      `nowrap` matndan torroq boʻlolmaydi va sahifani yon tomonga
+      choʻzib yuboradi.
+   2. Uzun oʻzbekcha soʻzlar ("Avtomatlashtirilgan") sarlavhada sigʻishi
+      uchun shrift oʻlchami ekran kengligiga qarab kichrayadi.
+   3. Bosiladigan elementlar kamida 44×44px (Apple HIG / WCAG 2.5.5).
+   ===================================================================== */
+
+/* Har qanday oʻlchamda: sarlavha hech qachon blokdan chiqib ketmaydi */
+h1, h2, h3, h4 { overflow-wrap: break-word; }
+
+@media (max-width: 960px) {
+  /* Xizmatlar: gorizontal skroll qilinadigan tab-menyu ustunni 483px ga choʻzardi */
+  .services { grid-template-columns: minmax(0, 1fr); }
+  .services > *, .svc-list, .svc > * { min-width: 0; }
+  .svc { grid-template-columns: minmax(0, 1fr); }
+  /* Menyu chetida qirqilgan tablar koʻrinsin: skroll borligini sezdiradi */
+  .svc-nav { scroll-padding-inline: .4rem; -webkit-overflow-scrolling: touch; }
+  .svc-nav::-webkit-scrollbar { display: none; }
+  .svc-nav a { min-height: 44px; }
+
+  .docs-list { grid-template-columns: minmax(0, 1fr); }
+
+  /* Kurslar roʻyxati: "Kiberxavfsizlik" 1fr ustunni choʻzib, "Batafsil" tugmasini ekrandan chiqarardi */
+  .course-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+  .c-name { overflow-wrap: break-word; }
+}
+
+@media (max-width: 640px) {
+  /* --- Sarlavhalar: eng uzun soʻz karta ichiga sigʻadi ---
+     Ichki kenglik = 100vw − 2×sahifa chekkasi − 2×karta ichki chekkasi.
+     "Avtomatlashtirilgan" displey shriftida ≈ 12.5em keng. */
+  .panel h3 { font-size: min(var(--t-lg), calc((100vw - 6rem) / 12.8)); max-width: none; }
+  .svc h2 { font-size: min(var(--t-xl), calc((100vw - 6.5rem) / 12.8)); max-width: none; }
+  /* Sarlavha kichraygach, ierarxiya buzilmasin: lead matni sarlavhadan kichik boʻlsin */
+  .svc-lead { font-size: var(--t-base); }
+
+  /* --- Jamoa --- */
+  .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .member h3 { font-size: clamp(1rem, 4.6vw, var(--t-md)); }
+  .member-role { font-size: var(--t-sm); }
+  /* Rahbariyat: ikki ustunda ism sigʻmaydi — gorizontal karta: rasm chapda, matn oʻngda */
+  .team-grid-lg { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .member-lg {
+    display: grid; grid-template-columns: 32% minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr; column-gap: 1rem; /* matn bloki vertikal markazda */
+  }
+  .member-lg .member-photo { grid-column: 1; grid-row: 1 / -1; margin-bottom: 0; border-radius: 18px; }
+  .member-lg h3 { grid-column: 2; grid-row: 2; }
+  .member-lg .member-role { grid-column: 2; grid-row: 3; }
+  .member-lg .member-focus { grid-column: 2; grid-row: 4; }
+  /* Matn ustuni ≈ (100vw − 2×pad) × 0.68 − 1rem; eng uzun familiya ("Nurmuhammadov") ≈ 11.2em */
+  .member-lg h3 { font-size: min(var(--t-md), calc(((100vw - 2 * var(--pad)) * .68 - 1rem) / 11.6)); }
+  .member-lg .member-initials { font-size: 2rem; }
+
+  /* --- Footer: ikki ustun, bosish uchun qulay balandlik --- */
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; row-gap: 2rem; }
+  .footer-grid > :first-child, .footer-grid > :last-child { grid-column: 1 / -1; }
+  .footer-col { gap: 0; }
+  .footer-col h2 { margin-bottom: .2rem; }
+  .footer-col a { display: flex; align-items: center; min-height: 44px; }
+  .footer-bottom { flex-direction: column; gap: .6rem; }
+
+  /* --- Bosish maydonlari --- */
+  .btn { min-height: 48px; }
+  .brand { min-height: 44px; }
+  .cp-value, .req-list dd a { display: inline-flex; align-items: center; min-height: 44px; }
+  .c-name { font-size: min(var(--t-md), calc((100vw - 9rem) / 8.5)); }
+  .ph-crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  .doc-meta span, .demo-badge { font-size: .75rem; }
+}
+
+@media (max-width: 380px) {
+  /* Kichik telefonlar (iPhone SE, 320–360px) */
+  :root { --pad: 1rem; }
+  .panel, .svc { padding-inline: 1.25rem; }
+  .ph-title { font-size: clamp(2rem, 10.5vw, var(--t-hero)); }
+}
