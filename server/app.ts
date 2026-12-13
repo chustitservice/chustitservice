@@ -51,24 +51,37 @@ export function createApp(env: Env) {
   // Render health check
   app.get('/health', c => c.json({ ok: true }));
 
+  // Server xotirasidagi kesh: admin paneldagi har qanday oʻzgarish uni darhol tozalaydi
+  let contentCache: { at: number; body: unknown } | null = null;
+  const CONTENT_TTL = 15_000;
+
   app.get('/content', async c => {
-    c.header('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
+    c.header('Cache-Control', 'no-cache');
     // 204 — baza yoʻq yoki hali kontent yuklanmagan: sayt oʻzidagi statik kontentdan foydalanadi
     if (!hasDb(env)) return c.body(null, 204);
+    if (contentCache && Date.now() - contentCache.at < CONTENT_TTL) {
+      return contentCache.body === null ? c.body(null, 204) : c.json(contentCache.body as object);
+    }
     const db = await getDb(env);
+    // Bitta soʻrov bilan barcha elementlar (eʼlon qilinmaganlari ham — qaysi boʻlim bazada borligini bilish uchun)
     const [settingsDoc, items] = await Promise.all([
       db.collection('settings').findOne({ _id: 'site' as unknown as ObjectId }),
-      db.collection('items').find({ published: true }).sort({ order: 1 }).toArray(),
+      db.collection('items').find({}, { projection: { collection: 1, published: 1, data: 1, order: 1 } }).sort({ order: 1 }).toArray(),
     ]);
-    if (!settingsDoc && items.length === 0 && !(await db.collection('items').countDocuments())) return c.body(null, 204);
-    const grouped: Record<string, Record<string, unknown>[]> = {};
-    for (const it of items) (grouped[it.collection] ??= []).push({ id: String(it._id), ...it.data });
-    // Bazada hali boʻlmagan kolleksiyalar uchun statik zaxira
-    for (const def of collections) if (!(def.key in grouped) && !(await db.collection('items').findOne({ collection: def.key }))) {
-      grouped[def.key] = (defaultCollections[def.key] ?? []).filter(i => !i.demo);
+    if (!settingsDoc && items.length === 0) {
+      contentCache = { at: Date.now(), body: null };
+      return c.body(null, 204);
     }
-    const settings = (settingsDoc?.values ?? {}) as Record<string, string>;
-    return c.json(buildSiteContent(settings, grouped));
+    const present = new Set(items.map(it => it.collection as string));
+    const grouped: Record<string, Record<string, unknown>[]> = {};
+    for (const it of items) if (it.published) (grouped[it.collection] ??= []).push({ id: String(it._id), ...it.data });
+    // Bazada hali umuman boʻlmagan boʻlimlar uchun statik zaxira
+    for (const def of collections) {
+      if (!present.has(def.key)) grouped[def.key] = (defaultCollections[def.key] ?? []).filter(i => !i.demo);
+    }
+    const body = buildSiteContent((settingsDoc?.values ?? {}) as Record<string, string>, grouped);
+    contentCache = { at: Date.now(), body };
+    return c.json(body);
   });
 
   app.post('/lead', c => handleLead(c.req.raw, env));
@@ -173,7 +186,10 @@ export function createApp(env: Env) {
 
   /* ---------------- Admin ---------------- */
 
-  app.use('/admin/*', csrf, needConfig, auth);
+  app.use('/admin/*', csrf, needConfig, auth, async (c, next) => {
+    await next();
+    if (c.req.method !== 'GET') contentCache = null;
+  });
 
   app.get('/admin/status', async c => {
     const db = c.get('db');

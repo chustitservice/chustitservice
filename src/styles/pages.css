@@ -410,3 +410,6 @@ a.cp-value:hover { color: var(--cobalt); }
 /* ---------- Kontent rasmlari ---------- */
 .case-img { width: calc(100% + 2 * clamp(1.75rem, 3vw, 2.5rem)); margin: calc(-1 * clamp(1.75rem, 3vw, 2.5rem)) calc(-1 * clamp(1.75rem, 3vw, 2.5rem)) 0; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-l) var(--radius-l) 0 0; }
 .drawer-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; }
+
+/* ---------- Bosh sahifa: jamoa ---------- */
+.home-team { padding: 7rem var(--pad) 0; }

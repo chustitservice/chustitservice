@@ -5,7 +5,7 @@ import { KnifeSection } from '../components/KnifeSection';
 import { Mission } from '../components/Mission';
 import { Courses } from '../components/Courses';
 import { Process } from '../components/Process';
-import { CaseCard } from '../components/cards';
+import { CaseCard, MemberCard } from '../components/cards';
 import { CTABand, Stats, usePageTitle, useReveal } from '../components/shared';
 import { TLink } from '../components/TLink';
 import { useContent } from '../lib/content';
@@ -14,10 +14,13 @@ import { useGo } from '../lib/transition';
 export default function Home() {
   usePageTitle('');
   const go = useGo();
-  const { stats, cases } = useContent();
+  const { stats, cases, leadership, team } = useContent();
+  // Bosh sahifada avval rahbariyat, ular boʻlmasa mutaxassislar koʻrinadi
+  const people = (leadership.length ? leadership : team).slice(0, 4);
   const shownStats = stats;
   const shownCases = cases.slice(0, 2);
   const reveal = useReveal('.reveal-group', [shownCases.length]);
+  const revealTeam = useReveal<HTMLElement>('.reveal-group', [people.length]);
 
   return (
     <>
@@ -50,6 +53,18 @@ export default function Home() {
           </div>
           <div className="cases-grid reveal-group">
             {shownCases.map(c => <CaseCard key={c.title} c={c} />)}
+          </div>
+        </section>
+      )}
+
+      {people.length > 0 && (
+        <section className="home-team" ref={revealTeam} aria-labelledby="home-team-title">
+          <div className="section-head">
+            <h2 className="section-title" id="home-team-title">Jamoamiz</h2>
+            <TLink to="/jamoa" className="link-arrow">Butun jamoa</TLink>
+          </div>
+          <div className="team-grid team-grid-lg reveal-group">
+            {people.map((m, i) => <MemberCard key={m.name + i} m={m} large />)}
           </div>
         </section>
       )}

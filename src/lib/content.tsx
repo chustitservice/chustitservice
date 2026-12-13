@@ -1,60 +1,99 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { staticSiteContent, type SiteContent } from '../../shared/site';
 import { SHOW_DEMO } from './demo';
 import { DoppiMark } from '../components/motifs';
 
 /**
  * Sayt kontenti admin paneldan (/api/content) olinadi.
- * Sahifa ochilgandan keyin matn almashmasligi uchun (GSAP SplitText buziladi) kontent
- * bitta marta, render boshlanishidan oldin aniqlanadi:
- *  - sessiyada kesh boʻlsa — darhol shu bilan;
- *  - aks holda API javobini koʻpi bilan 1.5 soniya kutamiz, kelmasa statik zaxira bilan.
- * Kechikib kelgan javob keyingi sahifa ochilishi uchun keshga yoziladi.
+ *
+ * Sahifa ochiq turganda matn almashsa GSAP SplitText buziladi, shuning uchun kontent faqat
+ * xavfsiz paytlarda yangilanadi:
+ *  1) birinchi ochilishda — API javobi kutiladi (koʻpi bilan 6 s: server uygʻonishi yoki bazaga
+ *     birinchi ulanish vaqt oladi), kesh faqat 60 s amal qiladi. Kech kelgan javob keshga yoziladi;
+ *  2) har bir sahifaga oʻtishda — parda sahifani yopib turgan paytda (refresh()).
  */
 const fallback = staticSiteContent(SHOW_DEMO);
-const CACHE_KEY = 'cit_content_v1';
-const WAIT_MS = 1500;
+const CACHE_KEY = 'cit_content_v2';
+const CACHE_TTL = 60_000;
+const FIRST_WAIT = 6000;
 
-function readCache(): SiteContent | null {
+type Cached = { at: number; data: SiteContent };
+
+function readCache(): Cached | null {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY);
-    return raw ? (JSON.parse(raw) as SiteContent) : null;
+    return raw ? (JSON.parse(raw) as Cached) : null;
   } catch {
     return null;
   }
 }
-const writeCache = (c: SiteContent) => { try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* joy yoʻq */ } };
+const writeCache = (data: SiteContent) => {
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* joy yoʻq */ }
+};
+
+async function fetchContent(timeoutMs: number): Promise<SiteContent | null> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch('/api/content', { headers: { accept: 'application/json' }, cache: 'no-store', signal: ctrl.signal });
+    if (r.status === 204) return fallback;
+    if (!r.ok) return null;
+    const data = (await r.json()) as SiteContent;
+    return data?.company ? data : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 const Ctx = createContext<SiteContent>(fallback);
+/** Yangi kontentni oladi va uni qoʻllaydigan funksiyani qaytaradi (sahifa almashadigan paytda chaqiriladi) */
+type Refresh = () => Promise<() => void>;
+const RefreshCtx = createContext<Refresh>(async () => () => {});
 export const useContent = () => useContext(Ctx);
+/** Parda ostida kontentni yangilash (sahifa oʻtishida chaqiriladi) */
+export const useRefreshContent = () => useContext(RefreshCtx);
 
 export function ContentProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<SiteContent | null>(() => readCache());
+  const [content, setContent] = useState<SiteContent | null>(() => {
+    const c = readCache();
+    return c && Date.now() - c.at < CACHE_TTL ? c.data : null;
+  });
+  const ready = useRef(content !== null);
 
   useEffect(() => {
-    let decided = content !== null;
-    const timer = setTimeout(() => {
-      if (!decided) { decided = true; setContent(fallback); }
-    }, WAIT_MS);
+    if (ready.current) return;
+    let alive = true;
+    const decide = (next: SiteContent) => {
+      if (!alive || ready.current) return;
+      ready.current = true;
+      setContent(next);
+    };
+    // Javob kechiksa — eski kesh yoki statik kontent bilan ochamiz, lekin soʻrovni uzmaymiz:
+    // kech kelgan javob keshga yoziladi va keyingi sahifa oʻtishida qoʻllanadi
+    const timer = setTimeout(() => decide(readCache()?.data ?? fallback), FIRST_WAIT);
+    fetchContent(30_000).then(data => {
+      if (data) writeCache(data);
+      clearTimeout(timer);
+      decide(data ?? readCache()?.data ?? fallback);
+    });
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
 
-    fetch('/api/content', { headers: { accept: 'application/json' } })
-      .then(r => (r.status === 204 ? null : r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: SiteContent | null) => {
-        const next = data?.company ? data : fallback;
-        writeCache(next);
-        if (!decided) { decided = true; setContent(next); }
-      })
-      .catch(() => {
-        if (!decided) { decided = true; setContent(fallback); }
-      })
-      .finally(() => clearTimeout(timer));
-
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const refresh = useCallback<Refresh>(async () => {
+    const data = await fetchContent(1200);
+    if (!data) return () => {};
+    writeCache(data);
+    return () => setContent(prev => (prev && JSON.stringify(prev) === JSON.stringify(data) ? prev : data));
   }, []);
 
   if (!content) return <Splash />;
-  return <Ctx.Provider value={content}>{children}</Ctx.Provider>;
+  return (
+    <RefreshCtx.Provider value={refresh}>
+      <Ctx.Provider value={content}>{children}</Ctx.Provider>
+    </RefreshCtx.Provider>
+  );
 }
 
 export function Splash() {

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { gsap, ScrollTrigger, MOTION_OK } from './gsap';
 import { scrollTop, scrollToId } from './scroll';
 import { preload } from './routes';
+import { useRefreshContent } from './content';
 import { ArchStrip, DoppiMark } from '../components/motifs';
 
 type Go = (to: string) => void;
@@ -24,6 +25,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const curtain = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
   const busy = useRef(false);
+  const refreshContent = useRefreshContent();
 
   const go = useCallback<Go>(to => {
     const url = new URL(to, window.location.origin);
@@ -38,19 +40,21 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
     const el = curtain.current;
     if (!el || !window.matchMedia(MOTION_OK).matches) {
-      preload(url.pathname).then(() => navigate(to));
+      Promise.all([preload(url.pathname), refreshContent()]).then(([, apply]) => { apply(); navigate(to); });
       return;
     }
 
     busy.current = true;
     pending.current = true;
-    const loaded = preload(url.pathname);
+    // Parda yopiq turganda: sahifa kodi va eng yangi kontent
+    const loaded = Promise.all([preload(url.pathname), refreshContent()]);
     gsap.timeline()
       .set(el, { display: 'grid', yPercent: 100 })
       .to(el, { yPercent: 0, duration: .55, ease: 'power3.inOut' })
       .fromTo(el.querySelector('.curtain-mark'), { scale: .4, rotation: -90, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .45, ease: 'back.out(1.8)' }, '-=.25')
-      .add(() => { loaded.then(() => navigate(to)); });
-  }, [location.pathname, location.search, navigate]);
+      // Yangi kontent va yangi sahifa bitta renderda — eski sahifa yangi matn bilan qayta chizilmaydi
+      .add(() => { loaded.then(([, apply]) => { apply(); navigate(to); }); });
+  }, [location.pathname, location.search, navigate, refreshContent]);
 
   // Yangi sahifa render boʻlgach — tepaga qaytish va pardani olib tashlash
   useLayoutEffect(() => {
