@@ -1,0 +1,41 @@
+# Render Blueprint: Dashboard → New → Blueprint → shu repozitoriyni tanlang.
+# Bitta Node servis saytni ham, API va admin panelni ham beradi.
+services:
+  - type: web
+    name: chust-it-servis
+    runtime: node
+    plan: free            # doimiy tez ishlashi uchun: starter
+    region: frankfurt     # Oʻzbekistonga eng yaqin
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Lokal sinov uchun moʻljallangan MongoDB binarini build paytida yuklamaslik
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGODB_DB
+        value: chust_it
+      # Quyidagilar qiymatini Render oʻzi soʻraydi (sync: false) — .env dagi qiymatlarni kiriting
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false

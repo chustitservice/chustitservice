@@ -1,0 +1,88 @@
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { gsap, ScrollTrigger, MOTION_OK } from './gsap';
+import { scrollTop, scrollToId } from './scroll';
+import { preload } from './routes';
+import { ArchStrip, DoppiMark } from '../components/motifs';
+
+type Go = (to: string) => void;
+const Ctx = createContext<Go>(() => {});
+export const useGo = () => useContext(Ctx);
+
+const scrollToHash = (hash: string) => {
+  const id = decodeURIComponent(hash.replace(/^#/, ''));
+  if (id) setTimeout(() => scrollToId(id), 120);
+};
+
+/**
+ * Sahifalar oʻrtasida oʻtish: doʻppi naqshli qora parda pastdan koʻtarilib sahifani yopadi,
+ * shu vaqtda yangi sahifa yuklanadi, soʻng parda yuqoriga chiqib ketadi.
+ */
+export function TransitionProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const curtain = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  const busy = useRef(false);
+
+  const go = useCallback<Go>(to => {
+    const url = new URL(to, window.location.origin);
+    if (busy.current) return;
+
+    // Shu sahifaning oʻzi: faqat scroll
+    if (url.pathname === location.pathname && url.search === location.search) {
+      if (url.hash) scrollToHash(url.hash);
+      else scrollTop(false);
+      return;
+    }
+
+    const el = curtain.current;
+    if (!el || !window.matchMedia(MOTION_OK).matches) {
+      preload(url.pathname).then(() => navigate(to));
+      return;
+    }
+
+    busy.current = true;
+    pending.current = true;
+    const loaded = preload(url.pathname);
+    gsap.timeline()
+      .set(el, { display: 'grid', yPercent: 100 })
+      .to(el, { yPercent: 0, duration: .55, ease: 'power3.inOut' })
+      .fromTo(el.querySelector('.curtain-mark'), { scale: .4, rotation: -90, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .45, ease: 'back.out(1.8)' }, '-=.25')
+      .add(() => { loaded.then(() => navigate(to)); });
+  }, [location.pathname, location.search, navigate]);
+
+  // Yangi sahifa render boʻlgach — tepaga qaytish va pardani olib tashlash
+  useLayoutEffect(() => {
+    if (!location.hash) scrollTop(true);
+    const el = curtain.current;
+    if (!pending.current || !el) {
+      if (location.hash) scrollToHash(location.hash);
+      return;
+    }
+    pending.current = false;
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      gsap.timeline({
+        onComplete: () => {
+          busy.current = false;
+          gsap.set(el, { display: 'none' });
+          if (location.hash) scrollToHash(location.hash);
+        },
+      })
+        .to(el.querySelector('.curtain-mark'), { scale: .6, opacity: 0, duration: .25 })
+        .to(el, { yPercent: -100, duration: .65, ease: 'power3.inOut' }, '<.05');
+    });
+  }, [location.pathname, location.search, location.hash]);
+
+  return (
+    <Ctx.Provider value={go}>
+      {children}
+      <div className="curtain" ref={curtain} aria-hidden="true">
+        <ArchStrip className="curtain-edge curtain-edge-top" />
+        <DoppiMark className="curtain-mark" />
+        <ArchStrip className="curtain-edge curtain-edge-bottom" />
+      </div>
+    </Ctx.Provider>
+  );
+}
