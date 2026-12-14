@@ -128,21 +128,7 @@ section:focus { outline: none; }
 .hero-actions { margin-top: 2.4rem; display: flex; flex-wrap: wrap; gap: .8rem; }
 
 .hero-figure { margin: 0; }
-.hero-emblem-box { position: relative; width: min(100%, 520px); margin-inline: auto; }
-.hero-emblem-wrap { width: 100%; }
-/* Qalampirlar ustidagi koʻrinmas havolalar (Hero.tsx) */
-.hero-lobes { position: absolute; inset: 0; pointer-events: none; }
-.hero-lobe { position: absolute; width: 27%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-.hero-lobe[data-i="0"] { left: 50%; top: 31%; }
-.hero-lobe[data-i="1"] { left: 69%; top: 50%; }
-.hero-lobe[data-i="2"] { left: 50%; top: 69%; }
-.hero-lobe[data-i="3"] { left: 31%; top: 50%; }
-.hero-lobe:focus-visible { outline: 2px dashed var(--saffron); outline-offset: 2px; }
-/* 3D yoʻq boʻlganda SVG'da ham tanlangan qalampir yonadi */
-.hero-emblem-box[data-active="0"] .dp-lobe[data-i="0"] .dp-lobe-in,
-.hero-emblem-box[data-active="1"] .dp-lobe[data-i="1"] .dp-lobe-in,
-.hero-emblem-box[data-active="2"] .dp-lobe[data-i="2"] .dp-lobe-in,
-.hero-emblem-box[data-active="3"] .dp-lobe[data-i="3"] .dp-lobe-in { fill: var(--saffron); }
+.hero-emblem-wrap { width: min(100%, 520px); margin-inline: auto; }
 .hero-emblem { width: 100%; overflow: visible; filter: drop-shadow(0 40px 60px rgba(10,13,28,.45)); }
 /* 3D sahna (src/three/ThreeStage.tsx): canvas zaxira SVG ustida turadi.
    Canvas qutidan 1.4 baravar katta — emblema burilganda burchaklari kesilmaydi. */
@@ -157,9 +143,7 @@ section:focus { outline: none; }
   border-radius: 50%; background: radial-gradient(closest-side, rgba(10,13,28,.5), transparent); opacity: 0; transition: opacity 1s ease .3s;
 }
 .hero-emblem-wrap[data-three="on"]::after { opacity: 1; }
-.hero-note { margin: 1.6rem auto 0; max-width: 30ch; min-height: 2.9em; text-align: center; font-size: var(--t-sm); color: rgba(255,255,255,.72); }
-.hero-note-link { color: var(--saffron); font-weight: 600; text-decoration: none; }
-.hero-note-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.hero-note { margin: 1.6rem auto 0; max-width: 30ch; text-align: center; font-size: var(--t-sm); color: rgba(255,255,255,.72); }
 
 /* Doʻppi emblemasi */
 .dp-base { fill: var(--doppi); }
@@ -412,7 +396,7 @@ section:focus { outline: none; }
   .burger[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
 
   .hero { grid-template-columns: 1fr; padding-top: 7rem; }
-  .hero-emblem-box { width: min(80%, 380px); }
+  .hero-emblem-wrap { width: min(80%, 380px); }
   .dirs-inner { grid-template-columns: 1fr; gap: 2rem; }
   .dirs-side { position: static; }
   .dirs-emblem, .dirs-index { display: none; }
