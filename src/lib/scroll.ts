@@ -21,7 +21,9 @@ export function initSmoothScroll() {
 export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -76 });
+  // CSS scroll-margin-top (mobilda yopishqoq ichki menyu ham hisobga olinadi), boʻlmasa navbar balandligi
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 76;
+  if (lenis) lenis.scrollTo(el, { offset: -margin });
   else el.scrollIntoView({ behavior: 'smooth' });
   el.setAttribute('tabindex', '-1');
   el.focus({ preventScroll: true });

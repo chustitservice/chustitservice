@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useContent } from '../lib/content';
 import { CTABand, Faq, PageHero, usePageTitle, useReveal } from '../components/shared';
 import { KnifeSection } from '../components/KnifeSection';
@@ -24,6 +24,14 @@ export default function Services() {
       });
     });
   }, { scope: subnav });
+
+  // Telefonda tab-menyu gorizontal skroll qilinadi: faol tab doim koʻrinib tursin
+  useEffect(() => {
+    const nav = subnav.current?.querySelector<HTMLElement>('.svc-nav');
+    const link = nav?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2, behavior: 'smooth' });
+  }, [active]);
 
   return (
     <>
