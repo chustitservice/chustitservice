@@ -9,6 +9,8 @@ import { ScrollTrigger } from './lib/gsap';
 import { pages, NotFound, preloadAll } from './lib/routes';
 import Home from './pages/Home';
 
+const VerifyPage = pages['/sertifikat'];
+
 export default function App() {
   useEffect(() => {
     const stop = initSmoothScroll();
@@ -28,6 +30,8 @@ export default function App() {
             {Object.entries(pages).map(([path, Page]) => (
               <Route key={path} path={path} element={<Page />} />
             ))}
+            {/* QR-kod ochadigan manzil: /sertifikat/CIT-26T-0001?k=… */}
+            <Route path="/sertifikat/:number" element={<VerifyPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

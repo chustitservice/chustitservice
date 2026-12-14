@@ -485,3 +485,91 @@ a.cp-value:hover { color: var(--cobalt); }
   .dv-inner { grid-template-columns: 1fr; overflow-y: auto; }
   .dv-paper img { max-height: 60dvh; }
 }
+
+/* ---------- Sertifikatni tekshirish: natija xabari ---------- */
+.verify-note { color: rgba(14,20,48,.6); }
+.verify-result { padding: 1.2rem 1.4rem; border-radius: 20px; display: grid; gap: .35rem; }
+.verify-result strong { font: 700 var(--t-md)/1.2 var(--f-display); }
+.verify-result p { margin: 0; color: rgba(14,20,48,.75); max-width: 70ch; }
+.verify-result a { color: inherit; }
+.verify-result.is-bad { background: #fde8ec; color: #a01d35; }
+.verify-dot { width: 10px; height: 10px; border-radius: 3px; transform: rotate(45deg); flex: none; display: inline-block; }
+
+/* ---------- Sertifikatning ommaviy sahifasi (/sertifikat/ID) ---------- */
+.cv { padding: 8rem var(--pad) 2rem; }
+.cv-crumbs { color: rgba(14,20,48,.55); margin-bottom: 1.5rem; }
+.cv-crumbs a:hover { color: var(--ink); }
+/* Kompyuterda: chapda sertifikat va kurs haqida, oʻngda tasdiq paneli. Telefonda: sertifikat → tasdiq → kurs haqida */
+.cv-grid {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 1.5rem 2rem; align-items: start;
+  grid-template-areas: "cert side" "about side";
+}
+.cv-cert { grid-area: cert; min-width: 0; border-radius: 18px; overflow: hidden; line-height: 0; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(14,20,48,.45); }
+.cv-cert svg { width: 100%; height: auto; display: block; }
+
+.cv-side {
+  grid-area: side; grid-row: 1 / span 2; position: sticky; top: 6.5rem; display: grid; gap: .35rem; align-content: start;
+  padding: 1.6rem; border-radius: var(--radius-l); background: #fff; box-shadow: 0 0 0 1px var(--line);
+}
+.cv-status { display: flex; gap: .8rem; align-items: center; padding: .85rem 1rem; border-radius: 16px; margin-bottom: 1.1rem; }
+.cv-status strong { display: block; font: 700 1rem/1.25 var(--f-display); }
+.cv-status span:not(.cv-status-icon) { display: block; font-size: var(--t-sm); opacity: .85; }
+.cv-status-icon { width: 34px; height: 34px; border-radius: 50%; flex: none; background: currentColor center / 18px no-repeat; }
+.cv-status.is-ok { background: #e3f4ee; color: #0d6b4f; }
+.cv-status.is-ok .cv-status-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.cv-status.is-bad { background: #fde8ec; color: #a01d35; }
+.cv-status.is-bad .cv-status-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+.cv-label, .cv-kicker { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(14,20,48,.5); margin: 0; }
+.cv-name { font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.12; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.cv-what { margin: .6rem 0 0; color: rgba(14,20,48,.6); }
+.cv-course { margin: 0; font: 600 var(--t-md)/1.3 var(--f-display); color: var(--cv-accent, var(--cobalt)); }
+.cv-meta { margin: 1.2rem 0 0; display: grid; border-top: 1px solid var(--line); }
+.cv-meta div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line); font-size: var(--t-sm); }
+.cv-meta dt { color: rgba(14,20,48,.55); }
+.cv-meta dd { margin: 0; font-weight: 600; }
+.cv-mono { font-variant-numeric: tabular-nums; letter-spacing: .06em; font-weight: 600; }
+.cv-actions { display: grid; gap: .6rem; margin-top: 1.3rem; }
+.cv-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.cv-actions .btn { width: 100%; padding-inline: 1rem; font-size: var(--t-sm); }
+.cv-linkedin { background: #0a66c2; color: #fff; gap: .55rem; }
+.cv-linkedin:hover { background: #004182; }
+.cv-linkedin svg { width: 18px; height: 18px; }
+.cv-note { margin: 1.1rem 0 0; font-size: var(--t-sm); color: rgba(14,20,48,.6); line-height: 1.55; }
+.cv-note a { color: var(--ink); }
+
+.cv-about { grid-area: about; min-width: 0; padding: 1.8rem; border-radius: var(--radius-l); background: #fff; box-shadow: 0 0 0 1px var(--line); display: grid; gap: .7rem; }
+.cv-about h2 { font-size: var(--t-lg); line-height: 1.15; }
+.cv-about p { margin: 0; color: rgba(14,20,48,.75); max-width: 70ch; }
+.cv-topics { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.cv-topics li { padding: .45rem .85rem; border-radius: var(--radius-pill); background: var(--paper); font-size: var(--t-sm); font-weight: 500; }
+.cv-dir { display: flex; align-items: center; gap: .55rem; font-size: var(--t-sm); font-weight: 600; color: var(--ink) !important; }
+
+/* Qidirish formasi */
+.cv-search { min-height: 78svh; display: grid; align-content: center; }
+.cv-search-box { max-width: 640px; display: grid; gap: 1rem; }
+.cv-search-box h1 { font-size: var(--t-xl); }
+.cv-search-lead { margin: 0; color: rgba(14,20,48,.7); font-size: var(--t-md); line-height: 1.5; }
+.cv-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; margin-top: .5rem; }
+.cv-form input {
+  font: 600 var(--t-md)/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
+  padding: 1rem 1.2rem; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; min-width: 0;
+}
+.cv-form input::placeholder { color: rgba(14,20,48,.3); }
+.cv-form input:focus { outline: none; border-color: var(--cobalt); }
+
+@media (max-width: 1100px) {
+  .cv-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cert" "side" "about"; }
+  .cv-side { position: static; grid-row: auto; }
+}
+@media (max-width: 640px) {
+  .cv { padding-top: 6.5rem; }
+  .cv-grid { gap: 1.25rem; }
+  .cv-cert { border-radius: 12px; }
+  .cv-side, .cv-about { padding: 1.25rem; border-radius: 20px; }
+  .cv-about h2 { font-size: 1.35rem; }
+  .cv-actions .btn { font-size: .85rem; padding-inline: .6rem; }
+  .cv-meta div { grid-template-columns: 7rem minmax(0, 1fr); }
+  .cv-form { grid-template-columns: 1fr; }
+  .cv-form .btn { width: 100%; }
+}

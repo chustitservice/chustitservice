@@ -37,5 +37,11 @@ async function ensureIndexes(db: Db) {
     db.collection('leads').createIndex({ ref: 1 }, { unique: true }),
     db.collection('media').createIndex({ createdAt: -1 }),
     db.collection('activity').createIndex({ at: -1 }),
+    db.collection('certificates').createIndex({ number: 1 }, { unique: true }),
+    db.collection('certificates').createIndex({ createdAt: -1 }),
+    db.collection('certificates').createIndex({ code: 1 }, { unique: true }),
+    db.collection('certificates').createIndex({ studentId: 1 }),
+    db.collection('students').createIndex({ nameKey: 1 }),
+    db.collection('students').createIndex({ createdAt: -1 }),
   ]).catch(() => { indexed = false; });
 }

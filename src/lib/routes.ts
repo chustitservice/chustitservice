@@ -22,6 +22,7 @@ export const loaders = {
   '/jamoa': reloadOnStaleChunk(() => import('../pages/Team')),
   '/haqida': reloadOnStaleChunk(() => import('../pages/About')),
   '/aloqa': reloadOnStaleChunk(() => import('../pages/Contact')),
+  '/sertifikat': reloadOnStaleChunk(() => import('../pages/Verify')),
 } as const;
 
 export const notFoundLoader = reloadOnStaleChunk(() => import('../pages/NotFound'));

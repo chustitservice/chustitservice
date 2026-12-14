@@ -223,7 +223,7 @@ a.adm-kpi:hover { box-shadow: 0 0 0 1.5px var(--a-cobalt); }
 
 /* ---------- Formalar ---------- */
 .adm-form { display: grid; gap: 1.1rem; }
-.adm-form-2 { grid-template-columns: 1fr 1fr; column-gap: 1.2rem; }
+.adm-form-2 { grid-template-columns: 1fr 1fr; column-gap: 1.2rem; row-gap: 1.1rem; }
 .adm-field { display: grid; gap: .4rem; min-width: 0; }
 .adm-label-row { display: flex; justify-content: space-between; gap: .5rem; }
 .adm-label { font-size: 13px; font-weight: 600; display: flex; gap: .4rem; align-items: baseline; }
@@ -369,3 +369,108 @@ a.adm-kpi:hover { box-shadow: 0 0 0 1.5px var(--a-cobalt); }
 }
 
 .adm-empty-actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- Sertifikatlar ---------- */
+.adm input[type="date"] { width: 100%; font: inherit; color: var(--a-ink); padding: .6rem .8rem; border-radius: 10px; border: 1px solid var(--a-line); background: var(--a-surface); }
+.adm-cert-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; transform: rotate(45deg); margin-right: .55rem; flex: none; }
+.adm-cert-dir { display: inline-flex; align-items: center; white-space: nowrap; }
+
+.adm-cert-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+.adm-cert-kpi {
+  display: grid; gap: .35rem; text-align: left; padding: .9rem 1rem; border-radius: var(--a-r); border: 0; cursor: pointer;
+  background: var(--a-surface); box-shadow: 0 0 0 1px var(--a-line); font: inherit; color: inherit; transition: box-shadow .15s;
+}
+.adm-cert-kpi span { display: flex; align-items: center; font-size: 13px; color: var(--a-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-cert-kpi strong { font: 800 24px/1 var(--f-display); letter-spacing: -.03em; }
+.adm-cert-kpi:hover { box-shadow: 0 0 0 1px var(--a-ink-3); }
+.adm-cert-kpi[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--dir, var(--a-ink)); }
+.adm-cert-check { width: 2.5rem; }
+.adm-cert-check input { width: 16px; height: 16px; accent-color: var(--a-cobalt); cursor: pointer; }
+
+.adm-cert-layout { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.adm-cert-form { gap: 1rem; }
+.adm-cert-side { position: sticky; top: 4.6rem; display: grid; gap: .9rem; min-width: 0; }
+.adm-cert-preview { border-radius: var(--a-r); overflow: hidden; box-shadow: 0 0 0 1px var(--a-line), 0 24px 50px -28px rgba(14,20,48,.45); background: #fff; line-height: 0; }
+.adm-cert-preview svg { width: 100%; height: auto; display: block; }
+
+.adm fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.adm-cert-dirs { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.adm-cert-dirs legend { margin-bottom: .45rem; }
+.adm-cert-dirpick { position: relative; cursor: pointer; }
+.adm-cert-dirpick input { position: absolute; opacity: 0; pointer-events: none; }
+.adm-cert-dirpick span {
+  display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  box-shadow: 0 0 0 1px var(--a-line); transition: background-color .15s, color .15s, box-shadow .15s;
+}
+.adm-cert-dirpick span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; transform: rotate(45deg); background: var(--dir); flex: none; }
+.adm-cert-dirpick:hover span { box-shadow: 0 0 0 1px var(--dir); }
+.adm-cert-dirpick input:checked + span { background: var(--dir); color: var(--dir-ink); box-shadow: none; }
+.adm-cert-dirpick input:checked + span::before { background: currentColor; }
+.adm-cert-dirpick input:focus-visible + span { outline: 2px solid var(--a-cobalt); outline-offset: 2px; }
+
+.adm-cert-mode { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px; background: #eceef4; }
+.adm-cert-mode button { border: 0; background: transparent; padding: .5rem; border-radius: 9px; font: 600 13.5px/1.2 var(--f-body); color: var(--a-ink-2); cursor: pointer; }
+.adm-cert-mode button[aria-checked="true"] { background: var(--a-surface); color: var(--a-ink); box-shadow: 0 1px 3px rgba(14,20,48,.12); }
+.adm-cert-signers { display: grid; gap: .5rem; }
+.adm-cert-signers legend { margin-bottom: .45rem; }
+.adm-cert-signers .adm-form-2 { gap: .5rem; }
+
+.adm-cert-panel { display: grid; gap: 1rem; }
+.adm-cert-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.adm-cert-meta > div { display: grid; gap: .25rem; justify-items: start; }
+.adm-cert-meta .adm-badge { margin-left: 0; }
+.adm-cert-code { font: 700 15px/1.2 var(--f-body); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.adm-cert-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.adm-cert-danger { display: flex; gap: .5rem; padding-top: .9rem; border-top: 1px solid var(--a-line); }
+.adm-cert-danger .adm-btn-ghost { color: var(--a-red); }
+.adm-cert-created { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; box-shadow: 0 0 0 2px var(--a-green); }
+.adm-cert-created p { margin: .2rem 0 0; }
+/* Chop etish uchun ekrandan tashqarida chiziladigan sertifikatlar */
+.adm-cert-offscreen { position: fixed; left: -12000px; top: 0; width: 1123px; pointer-events: none; }
+.adm-cert-offscreen svg { width: 1123px; height: 794px; display: block; }
+
+@media (max-width: 1100px) {
+  .adm-cert-layout { grid-template-columns: 1fr; }
+  .adm-cert-side { position: static; order: -1; }
+  .adm-cert-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .adm-cert-kpis { grid-template-columns: 1fr 1fr; }
+  .adm-cert-meta { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Oʻquvchilar ---------- */
+.adm-h2 { font-size: 16px; display: flex; align-items: baseline; gap: .5rem; }
+.adm-cert-name { color: var(--a-ink); font-weight: 600; text-decoration: none; }
+.adm-cert-name:hover { color: var(--a-cobalt); }
+.adm-student { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.adm-student-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.adm-student-list li { display: flex; align-items: center; gap: .9rem; padding: .8rem .9rem; border-radius: var(--a-r); box-shadow: 0 0 0 1px var(--a-line); }
+.adm-student-list li.is-revoked { opacity: .6; }
+.adm-student-mark { width: 6px; align-self: stretch; border-radius: 3px; flex: none; }
+.adm-student-main { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.adm-student-main a { color: var(--a-ink); text-decoration: none; }
+.adm-student-main a:hover { color: var(--a-cobalt); }
+.adm-student-main .adm-sub { display: flex; align-items: center; flex-wrap: wrap; }
+.adm-student-tools { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+.adm-student-tools .adm-badge { margin: 0 .3rem 0 0; }
+
+/* Ism maydoni: bazadagi oʻquvchilar taklifi */
+.adm-picker { position: relative; }
+.adm-picker .adm-badge { margin-left: 0; }
+.adm-picker-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + .2rem); z-index: 20; list-style: none; margin: 0; padding: .3rem;
+  background: var(--a-surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--a-line), 0 18px 40px -16px rgba(14,20,48,.35);
+}
+.adm-picker-list li { display: grid; gap: .05rem; padding: .55rem .7rem; border-radius: 9px; cursor: pointer; }
+.adm-picker-list li strong { font-size: 14px; }
+.adm-picker-list li span { font-size: 12px; color: var(--a-ink-3); }
+.adm-picker-list li[aria-selected="true"] { background: var(--a-cobalt-soft); }
+
+@media (max-width: 1100px) {
+  .adm-student { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .adm-student-list li { flex-wrap: wrap; }
+  .adm-student-tools { width: 100%; justify-content: flex-start; padding-left: calc(6px + .9rem); }
+}

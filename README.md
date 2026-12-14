@@ -22,6 +22,8 @@ npm start        # production server: PORT yoki 3000
 | `/jamoa` | Rahbariyat, mutaxassislar, qadriyatlar |
 | `/haqida` | Kompaniya tarixi va gʻoyasi |
 | `/aloqa` | 3 bosqichli brif-forma, xarita, kontaktlar |
+| `/sertifikat/ID` | Sertifikatning ommaviy sahifasi (Coursera/Udemy kabi): `/sertifikat/ABCD-EFGH` — tasdiq, LinkedIn’ga qoʻshish, ulashish, PDF/PNG |
+| `/sertifikat` | Sertifikat ID yoki havola boʻyicha tekshirish |
 
 ## Namuna maʼlumotlar
 
@@ -82,6 +84,8 @@ Manzil: `/admin`. Sayt kontentini, soʻrovlarni, rasmlarni va foydalanuvchilarni
 | Soʻrovlar | Holat (yangi / jarayonda / yakunlangan / rad / spam), ichki izohlar, qidiruv, filtr, CSV eksport, qoʻngʻiroq va Telegram tugmalari |
 | Kontent | Yoʻnalishlar, tamoyillar, jarayon, sohalar, kurslar, oʻqitish usuli, FAQ, raqamlar, loyihalar, jamoa, qadriyatlar, tarix — qoʻshish, tahrirlash, tartibni sudrab oʻzgartirish, saytda koʻrsatish/yashirish |
 | Sozlamalar | Kompaniya maʼlumotlari, bosh sahifa matnlari, Google xarita, ijtimoiy tarmoqlar |
+| Oʻquvchilar | Oʻquvchilar bazasi: profil (telefon, kurs, guruh, holat, izoh), unga berilgan barcha sertifikatlar, guruhni birdaniga qoʻshish, profildan sertifikat berish |
+| Sertifikatlar | Yoʻnalishga mos dizayndagi sertifikat (bitta oʻquvchiga yoki butun guruhga), jonli koʻrinish, PDF/chop etish, PNG, QR-kod, bekor qilish/tiklash, qidiruv va filtr |
 | Media | Cloudinary'ga rasm yuklash (sudrab tashlash), kutubxona, havolani nusxalash, oʻchirish |
 | Foydalanuvchilar | Administrator va muharrir rollari, bloklash, parolni tiklash |
 | Faollik jurnali | Kim, qachon, nimani oʻzgartirgani |
@@ -95,8 +99,23 @@ sayt `src/data/content.ts` dagi statik matnlar bilan ishlayveradi. Birinchi kiri
 **“Kontentni yuklash”** tugmasi statik matnlarni bazaga koʻchiradi (namunalar yashirin holatda).
 
 **Yangi kontent boʻlimi qoʻshish:** `shared/schema.ts` ga kolleksiya yozing — admin formasi avtomatik paydo boʻladi;
-saytda koʻrsatish uchun `shared/site.ts` va kerakli komponentga qoʻshing. Kelajakdagi sertifikatlar va
-oʻquvchilar bazasi ham shu tuzilmaga (alohida kolleksiya + API yoʻli) qoʻshiladi.
+saytda koʻrsatish uchun `shared/site.ts` va kerakli komponentga qoʻshing.
+
+### Sertifikatlar
+
+- **Dizayn:** `src/certificate/CertificateSVG.tsx` — A4 albom (1123×794) bitta SVG. Har yoʻnalishning rangi va doʻppidagi
+  qalampiri `shared/certificate.ts` dagi `CERT_THEMES` da (IT taʼlim — koʻk, Kiberxavfsizlik — toʻq, Dasturiy mahsulotlar — binafsha, Axborot tizimlari — zaʼfaron).
+- **Raqam va ID:** `CIT-26T-0001` — hujjatdagi rasmiy raqam (yil, yoʻnalish harfi T/X/D/A, yil boʻyicha tartib, `counters` kolleksiyasi).
+  **Sertifikat ID** — 8 belgili tasodifiy kod (`ABCD-EFGH`): ommaviy havola `/sertifikat/ABCD-EFGH` shu bilan.
+  Ketma-ket raqam havolada ishlatilmaydi — begona kishi boshqa oʻquvchilarning ismini terib topa olmaydi.
+- **Ommaviy sahifa:** faqat sertifikatda yozilgan maʼlumotlar chiqadi (telefon, email, izohlar — hech qachon); `noindex` — qidiruv tizimlarida koʻrinmaydi, havola orqali ochiladi.
+  “LinkedIn profilga qoʻshish” tugmasi Licenses & certifications boʻlimini toʻldirib ochadi.
+- **Oʻquvchilar:** `students` kolleksiyasi. Sertifikat berilganda oʻquvchi ism boʻyicha topiladi (harf kattaligi va apostrof farqi hisobga olinmaydi)
+  yoki yangisi yaratiladi; kursni tamomlagani haqidagi sertifikatdan soʻng holati “Tamomlagan” boʻladi. Sertifikati bor oʻquvchini oʻchirib boʻlmaydi.
+- **Saqlash:** MongoDB `certificates` va `students`; API: `/api/admin/certificates`, `/api/admin/students` (admin), `/api/certificates/:id` (ommaviy, IP boʻyicha cheklangan).
+- **Eksport:** PDF — brauzerning chop etish oynasi (A4 albom, chekkasiz, vektor); PNG — 2246×1588, shriftlar faylga joylanadi.
+  Bir nechta sertifikat roʻyxatda belgilanib, bitta PDF qilib chiqariladi.
+- Oʻchirish oʻrniga **bekor qilish** tavsiya etiladi: QR-kod ishlashda davom etadi va “Bekor qilingan” deb koʻrsatadi.
 
 ### Ishga tushirish
 

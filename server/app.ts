@@ -7,6 +7,8 @@ import { getDb, hasDb } from './db';
 import { hashPassword, passwordProblem, signSession, verifyPassword, verifySession, type Session } from './auth';
 import { destroyAsset, hasCloudinary, isOurAsset, uploadSignature } from './cloudinary';
 import { handleLead } from './lead';
+import { createCertificates, getCertificate, listCertificates, updateCertificate, verifyCertificate } from './certificates';
+import { createStudents, deleteStudent, getStudent, listStudents, searchStudents, updateStudent } from './students';
 import { collections, getCollection, LEAD_STATUSES, ROLES, sanitizeItem, settingsFields, SERVICE_LABELS, type Role } from '../shared/schema';
 import { buildSiteContent, defaultCollections, defaultSettings } from '../shared/site';
 
@@ -28,6 +30,17 @@ function tooManyLogins(ip: string) {
   list.push(t);
   loginHits.set(ip, list);
   return list.length > 20;
+}
+
+// Sertifikat tekshiruvi: kodni tanlab topishga urinishlarni cheklash
+const verifyHits = new Map<string, number[]>();
+function tooManyVerifies(ip: string) {
+  const t = Date.now();
+  const list = (verifyHits.get(ip) ?? []).filter(x => t - x < 10 * 60_000);
+  list.push(t);
+  verifyHits.set(ip, list);
+  if (verifyHits.size > 5000) verifyHits.clear();
+  return list.length > 60;
 }
 
 export function createApp(env: Env) {
@@ -85,6 +98,16 @@ export function createApp(env: Env) {
   });
 
   app.post('/lead', c => handleLead(c.req.raw, env));
+
+  // Sertifikat haqiqiyligini tekshirish: /certificates/AJTC-35QC yoki /certificates/CIT-26T-0001?k=AJTC-35QC
+  app.get('/certificates/:id', async c => {
+    if (!hasDb(env)) return c.json({ error: 'Tekshiruv vaqtincha ishlamayapti.' }, 503);
+    if (tooManyVerifies(ip(c as unknown as C))) return c.json({ error: 'Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.' }, 429);
+    c.header('Cache-Control', 'no-store');
+    const cert = await verifyCertificate(await getDb(env), param(c, 'id'), c.req.query('k') ?? '');
+    if (!cert) return c.json({ error: 'Bunday ID bilan sertifikat topilmadi.' }, 404);
+    return c.json({ certificate: cert });
+  });
 
   /* ---------------- Himoya ---------------- */
 
@@ -543,6 +566,73 @@ export function createApp(env: Env) {
     }
     await users.deleteOne({ _id: id });
     await log(c, 'Foydalanuvchini oʻchirdi', 'Foydalanuvchilar', user.name);
+    return c.json({ ok: true });
+  });
+
+  /* Sertifikatlar */
+  app.get('/admin/certificates', async c => {
+    return c.json(await listCertificates(c.get('db'), { q: c.req.query('q'), direction: c.req.query('direction'), status: c.req.query('status'), student: c.req.query('student'), page: c.req.query('page') }));
+  });
+
+  app.post('/admin/certificates', async c => {
+    const r = await createCertificates(c.get('db'), await readJson(c), c.get('session').name);
+    if ('error' in r) return c.json({ error: r.error }, 422);
+    await log(c, 'Sertifikat berdi', 'Sertifikatlar', r.items.length === 1 ? `${r.items[0].number} — ${r.items[0].fullName}` : `${r.items.length} ta`);
+    return c.json(r);
+  });
+
+  app.get('/admin/certificates/:id', async c => {
+    const item = await getCertificate(c.get('db'), param(c, 'id'));
+    return item ? c.json({ item }) : c.json({ error: 'Sertifikat topilmadi.' }, 404);
+  });
+
+  app.patch('/admin/certificates/:id', async c => {
+    const body = await readJson(c);
+    const r = await updateCertificate(c.get('db'), param(c, 'id'), body);
+    if ('error' in r) return c.json({ error: r.error }, r.status);
+    const action = body.status === 'revoked' ? 'Sertifikatni bekor qildi' : body.status === 'active' ? 'Sertifikatni tikladi' : 'Sertifikatni tahrirladi';
+    await log(c, action, 'Sertifikatlar', `${r.item.number} — ${r.item.fullName}`);
+    return c.json(r);
+  });
+
+  app.delete('/admin/certificates/:id', adminOnly, async c => {
+    const id = oid(param(c, 'id'));
+    const r = id && await c.get('db').collection('certificates').findOneAndDelete({ _id: id });
+    if (!r) return c.json({ error: 'Sertifikat topilmadi.' }, 404);
+    await log(c, 'Sertifikatni oʻchirdi', 'Sertifikatlar', `${r.number} — ${r.fullName}`);
+    return c.json({ ok: true });
+  });
+
+  /* Oʻquvchilar bazasi */
+  app.get('/admin/students', async c => {
+    return c.json(await listStudents(c.get('db'), { q: c.req.query('q'), status: c.req.query('status'), course: c.req.query('course'), page: c.req.query('page') }));
+  });
+
+  app.get('/admin/students/search', async c => c.json({ items: await searchStudents(c.get('db'), c.req.query('q') ?? '') }));
+
+  app.post('/admin/students', async c => {
+    const r = await createStudents(c.get('db'), await readJson(c), c.get('session').name);
+    if ('error' in r) return c.json(r, r.code === 'duplicate' ? 409 : 422);
+    await log(c, 'Oʻquvchi qoʻshdi', 'Oʻquvchilar', `${r.created} ta`);
+    return c.json(r);
+  });
+
+  app.get('/admin/students/:id', async c => {
+    const r = await getStudent(c.get('db'), param(c, 'id'));
+    return r ? c.json(r) : c.json({ error: 'Oʻquvchi topilmadi.' }, 404);
+  });
+
+  app.put('/admin/students/:id', async c => {
+    const r = await updateStudent(c.get('db'), param(c, 'id'), await readJson(c));
+    if ('error' in r) return c.json({ error: r.error }, r.status);
+    await log(c, 'Oʻquvchini tahrirladi', 'Oʻquvchilar', r.item.fullName);
+    return c.json(r);
+  });
+
+  app.delete('/admin/students/:id', adminOnly, async c => {
+    const r = await deleteStudent(c.get('db'), param(c, 'id'));
+    if ('error' in r) return c.json({ error: r.error }, r.status);
+    await log(c, 'Oʻquvchini oʻchirdi', 'Oʻquvchilar', r.item.fullName);
     return c.json({ ok: true });
   });
 

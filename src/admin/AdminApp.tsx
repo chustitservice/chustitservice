@@ -14,6 +14,10 @@ const MediaPage = lazy(() => import('./pages/Media'));
 const Users = lazy(() => import('./pages/Users'));
 const ActivityPage = lazy(() => import('./pages/Activity'));
 const Profile = lazy(() => import('./pages/Profile'));
+const Certificates = lazy(() => import('./pages/Certificates'));
+const CertificateEditor = lazy(() => import('./pages/CertificateEditor'));
+const Students = lazy(() => import('./pages/Students'));
+const StudentProfile = lazy(() => import('./pages/StudentProfile'));
 
 type Status = { seeded: boolean; newLeads: number; services: { db: boolean; cloudinary: boolean; telegram: boolean } };
 type Session = { user: User; status: Status | null; refreshStatus: () => void; logout: () => void };
@@ -150,6 +154,8 @@ function Shell() {
           {GROUPS.map(g => (
             <div key={g} className="adm-nav-group">
               <span className="adm-nav-title">{g}</span>
+              {g === 'Akademiya' && <NavLink to="/admin/oquvchilar">Oʻquvchilar</NavLink>}
+              {g === 'Akademiya' && <NavLink to="/admin/sertifikatlar">Sertifikatlar</NavLink>}
               {collections.filter(c => c.group === g).map(c => (
                 <NavLink key={c.key} to={`/admin/kontent/${c.key}`}>{c.title}</NavLink>
               ))}
@@ -187,6 +193,10 @@ function Shell() {
               <Route index element={<Dashboard />} />
               <Route path="sorovlar" element={<Leads />} />
               <Route path="kontent/:col" element={<Collection />} />
+              <Route path="oquvchilar" element={<Students />} />
+              <Route path="oquvchilar/:id" element={<StudentProfile />} />
+              <Route path="sertifikatlar" element={<Certificates />} />
+              <Route path="sertifikatlar/:id" element={<CertificateEditor />} />
               <Route path="sozlamalar" element={<Settings />} />
               <Route path="media" element={<MediaPage />} />
               <Route path="foydalanuvchilar" element={user.role === 'admin' ? <Users /> : <Navigate to="/admin" replace />} />
