@@ -1,0 +1,22 @@
+/* 3D Chust pichogʻi (src/three/scenes/knife.ts).
+   Canvas pichoq qutisidan ancha baland: pichoq qiya burchakda aylanganda va qin
+   sirpanib chiqqanda kesilmasin. Sahna ichida pichoq oʻzi kenglikka moslashadi. */
+.knife-stage.three-stage .three-canvas {
+  inset: auto;
+  left: -3%;
+  width: 106%;
+  top: 50%;
+  height: max(170%, 440px);
+  transform: translateY(-50%);
+}
+
+@media (max-width: 960px) {
+  /* Telefonda pichoq diagonal yotadi: canvas ekran chetidan chetigacha va kvadratga yaqin */
+  .knife-stage.three-stage .three-canvas {
+    left: calc(-1 * var(--pad));
+    width: calc(100% + 2 * var(--pad));
+    height: min(105vw, 560px);
+  }
+  /* 3D yoqilganda SVG zaxira joyni egallaydi — balandlik 3D uchun yetarli boʻlsin */
+  .knife-stage.three-stage[data-three="on"] { min-height: min(80vw, 420px); }
+}

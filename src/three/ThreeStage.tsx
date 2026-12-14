@@ -24,14 +24,18 @@ type Props = {
   revealed?: boolean;
   /** Tashqaridan sahnani boshqarish uchun: handleRef.current?.set('scroll', p) */
   handleRef?: RefObject<StageHandle | null>;
+  /** Sahna tayyor boʻlganda: 3D yuklanguncha toʻplangan holatni (masalan, scroll) uzatish uchun */
+  onReady?: (handle: StageHandle) => void;
 };
 
 type State = 'off' | 'loading' | 'ready';
 
-export function ThreeStage({ load, children, className, revealed = true, handleRef }: Props) {
+export function ThreeStage({ load, children, className, revealed = true, handleRef, onReady }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<State>('off');
   const mounted = useRef<(StageHandle & { dispose(): void }) | null>(null);
+  const readyCb = useRef(onReady);
+  readyCb.current = onReady;
 
   useEffect(() => {
     const host = wrap.current;
@@ -65,6 +69,7 @@ export function ThreeStage({ load, children, className, revealed = true, handleR
         if (cancelled) { m.dispose(); return; }
         mounted.current = m;
         if (handleRef) handleRef.current = m;
+        readyCb.current?.(m);
         setState('ready');
       } catch (err) {
         console.warn('[3D] sahna yuklanmadi, SVG koʻrinishi qoldi:', err);
