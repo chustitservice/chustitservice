@@ -149,3 +149,55 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .cta-actions { display: grid; }
   .cta-actions .btn { width: 100%; }
 }
+
+/* =====================================================================
+   Barcha sahifalar — telefon uchun yagona vertikal ritm va ixcham bloklar
+   (Bosh sahifa, Akademiya, Natijalar, Jamoa, Biz haqimizda, Aloqa)
+   ===================================================================== */
+@media (max-width: 640px) {
+  /* --- Boʻlimlar orasidagi boʻshliq: 7–8rem → 4.5rem --- */
+  .dirs, .mission { padding-block: 4.5rem; }
+  .home-stats, .home-team, .docs, .home-cases, .results,
+  .team-section, .values, .story, .teaching { padding-top: 4.5rem; }
+  .story { padding-bottom: 3rem; gap: 2.5rem; }
+  .teaching { padding-bottom: 1rem; }
+  .requisites { padding-top: 2rem; }
+  .contact-page { padding-top: 2rem; }
+  .team-section .section-title, .section-head { margin-bottom: 2rem; }
+
+  /* --- Missiya matni: 29px displey shrifti telefonda 10 qatorga choʻzilardi --- */
+  .mission-text { font-size: clamp(1.3rem, 5.6vw, 1.6rem); line-height: 1.3; max-width: none; }
+
+  /* --- Kurslar bloki --- */
+  .courses { padding: 3.5rem 1.25rem; border-radius: 22px; }
+  .courses-head { margin-bottom: 2rem; gap: 1rem; }
+  .course-row { padding: 1.2rem 0; }
+
+  /* --- Raqamlar --- */
+  .stat { padding: 1.5rem 1.25rem; }
+
+  /* --- Akademiya: "Qanday oʻqitamiz" kartalari --- */
+  .teach-grid { margin-top: 2rem; gap: .75rem; }
+  .teach { padding: 1.5rem 1.25rem; border-radius: 20px; }
+  .teach-mark { width: 38px; height: 38px; margin-bottom: 1rem; }
+  .teach h3 { font-size: 1.15rem; }
+  .teach p { margin-top: .45rem; font-size: .95rem; line-height: 1.5; }
+
+  /* --- Qadriyatlar: 28px sarlavha uch qatorga boʻlinardi --- */
+  .values-ink { margin-top: 4.5rem; padding: 3.5rem 1.25rem; border-radius: 22px; }
+  .values-grid { margin-top: 2rem; border-radius: 20px; }
+  .value { padding: 1.4rem 1.25rem; }
+  .value h3 { font-size: 1.3rem; line-height: 1.2; }
+  .value p { margin-top: .5rem; font-size: .95rem; line-height: 1.5; }
+
+  /* --- Biz haqimizda: hikoya --- */
+  .story-copy p { font-size: 1.0625rem; }
+  .story-emblem { max-width: 240px; }
+
+  /* --- Natijalar: boʻsh holat izohi --- */
+  .empty-note { padding: 1.5rem 1.25rem; border-radius: 20px; }
+
+  /* --- Aloqa: email kartadan chiqib, kesilib qolardi --- */
+  .cp-channels li { padding: 1.2rem 1.25rem; }
+  .cp-value { font-size: clamp(1.05rem, 5vw, var(--t-md)); overflow-wrap: anywhere; }
+}
