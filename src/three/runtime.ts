@@ -105,8 +105,9 @@ export async function mountScene(canvas: HTMLCanvasElement, factory: SceneFactor
 export function disposeTree(root: Object3D) {
   const textures = new Set<Texture>();
   root.traverse(obj => {
-    const o = obj as Object3D & { geometry?: { dispose(): void }; material?: Material | Material[] };
+    const o = obj as Object3D & { geometry?: { dispose(): void }; material?: Material | Material[]; isInstancedMesh?: boolean; dispose?(): void };
     o.geometry?.dispose();
+    if (o.isInstancedMesh) o.dispose?.(); // instance matritsalari buferi
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     for (const m of mats) {
       for (const v of Object.values(m)) if (v && (v as Texture).isTexture) textures.add(v as Texture);

@@ -30,28 +30,37 @@ type State = 'off' | 'loading' | 'ready';
 
 export function ThreeStage({ load, children, className, revealed = true, handleRef }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<State>('off');
   const mounted = useRef<(StageHandle & { dispose(): void }) | null>(null);
 
   useEffect(() => {
-    if (!canUse3D() || !wrap.current || !canvas.current) return;
+    const host = wrap.current;
+    if (!canUse3D() || !host) return;
     let cancelled = false;
     let idleId = 0;
+    // Har mount uchun yangi canvas: avvalgi mount kontekstini forceContextLoss() bilan yopgan boʻladi,
+    // oʻsha canvas'ni qayta ishlatsak (HMR, StrictMode) WebGL konteksti olinmaydi.
+    let canvas: HTMLCanvasElement | null = null;
+    const release = () => {
+      mounted.current?.dispose();
+      mounted.current = null;
+      if (handleRef) handleRef.current = null;
+      canvas?.remove();
+      canvas = null;
+    };
 
     const start = async () => {
       setState('loading');
       try {
         const [{ mountScene }, mod] = await Promise.all([import('./runtime'), load()]);
-        if (cancelled || !canvas.current) return;
-        const m = await mountScene(canvas.current, mod.default, {
+        if (cancelled) return;
+        canvas = document.createElement('canvas');
+        canvas.className = 'three-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        host.append(canvas);
+        const m = await mountScene(canvas, mod.default, {
           // Kontekst yoʻqoldi: siklni toʻxtatib, resurslarni boʻshatamiz va SVG'ga qaytamiz
-          onLost: () => {
-            mounted.current?.dispose();
-            mounted.current = null;
-            if (handleRef) handleRef.current = null;
-            setState('off');
-          },
+          onLost: () => { release(); setState('off'); },
         });
         if (cancelled) { m.dispose(); return; }
         mounted.current = m;
@@ -59,6 +68,7 @@ export function ThreeStage({ load, children, className, revealed = true, handleR
         setState('ready');
       } catch (err) {
         console.warn('[3D] sahna yuklanmadi, SVG koʻrinishi qoldi:', err);
+        release();
         if (!cancelled) setState('off');
       }
     };
@@ -70,15 +80,13 @@ export function ThreeStage({ load, children, className, revealed = true, handleR
       const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
       idleId = ric(() => { if (!cancelled) void start(); }, { timeout: 1500 });
     }, { rootMargin: '300px' });
-    io.observe(wrap.current);
+    io.observe(host);
 
     return () => {
       cancelled = true;
       io.disconnect();
       if (idleId) (window.cancelIdleCallback ?? window.clearTimeout)(idleId);
-      mounted.current?.dispose();
-      mounted.current = null;
-      if (handleRef) handleRef.current = null;
+      release();
     };
   }, [load, handleRef]);
 
@@ -89,7 +97,6 @@ export function ThreeStage({ load, children, className, revealed = true, handleR
   return (
     <div ref={wrap} className={`three-stage${className ? ' ' + className : ''}`} data-three={on ? 'on' : state}>
       {children}
-      <canvas ref={canvas} className="three-canvas" aria-hidden="true" />
     </div>
   );
 }
