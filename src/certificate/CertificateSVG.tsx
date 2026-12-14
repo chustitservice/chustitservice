@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { CERT_THEMES, certDate, certSentence, certTypeOf, type CertData, type CertStatus } from '../../shared/certificate';
 import { QALAMPIR, QALAMPIR_IN, archRow, star } from '../components/motifs';
+import { CompanyStamp } from './Stamp';
 
 /**
  * Sertifikat — A4 albom (297×210 mm), 96 dpi da 1123×794.
@@ -98,10 +99,11 @@ export function CertificateSVG({ cert, verifyUrl, className, title }: Certificat
   const sideArch = archRow(0, CERT_H, 0, 22, 16);
   const bandArch = archRow(36, BAND_W - 36, 0, 7, 14);
   const lobeTransform = (i: number) => `rotate(${i * 90} 300 300) translate(300 300) scale(.74) translate(-300 -300)`;
-  const sealR = 56;
-  // Muhr — sarlavha qatorining oʻng tomonida (pastki qator imzo va QR uchun boʻsh qoladi)
-  const sealCx = X1 - sealR - 4;
-  const sealCy = 168;
+  // Kompaniya muhri — birinchi (direktor) imzosi ustida, hujjatlardagidek imzo chizigʻiga tegib turadi
+  const SIGN_W = 140;
+  const SIGN_GAP = 218;
+  // ≈38 mm diametrli muhr (A4 albomda 1 mm ≈ 3.78 birlik)
+  const stamp = { cx: X0 + SIGN_W - 12, cy: 662, r: 72 };
 
   return (
     <svg className={className} viewBox={`0 0 ${CERT_W} ${CERT_H}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label={title ?? `Sertifikat: ${name}`}>
@@ -114,7 +116,6 @@ export function CertificateSVG({ cert, verifyUrl, className, title }: Certificat
           <stop offset="0" stopColor="#fff" stopOpacity={t.bandInk === '#ffffff' ? 0.16 : 0.35} />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
-        <path id={`ring${uid}`} d={`M ${sealCx} ${sealCy} m -${sealR - 13} 0 a ${sealR - 13} ${sealR - 13} 0 1 1 ${2 * (sealR - 13)} 0 a ${sealR - 13} ${sealR - 13} 0 1 1 -${2 * (sealR - 13)} 0`} />
       </defs>
 
       {/* Qogʻoz */}
@@ -227,29 +228,18 @@ export function CertificateSVG({ cert, verifyUrl, className, title }: Certificat
       {/* Imzolar */}
       <g fontFamily="Onest, sans-serif">
         {signers.map((s, i) => {
-          const x = X0 + i * 206;
+          const x = X0 + i * SIGN_GAP;
           return (
             <g key={i}>
-              <path d={`M${x} 690H${x + 176}`} stroke={INK} strokeOpacity=".55" strokeWidth="1.2" />
-              <text x={x} y="712" fill={INK} fontSize={s.name.length > 24 ? 12.5 : s.name.length > 20 ? 13.5 : 15} fontWeight="600">{s.name || ' '}</text>
+              <path d={`M${x} 690H${x + SIGN_W}`} stroke={INK} strokeOpacity=".55" strokeWidth="1.2" />
+              <text x={x} y="712" fill={INK} fontSize={s.name.length > 20 ? 12 : s.name.length > 16 ? 13.5 : 15} fontWeight="600">{s.name || ' '}</text>
               <text x={x} y="731" fill={MUTED} fontSize="12.5">{s.role}</text>
             </g>
           );
         })}
       </g>
 
-      {/* Muhr */}
-      <g>
-        <circle cx={sealCx} cy={sealCy} r={sealR} fill="none" stroke={t.gold} strokeWidth="2.5" />
-        <circle cx={sealCx} cy={sealCy} r={sealR - 6} fill="none" stroke={t.gold} strokeWidth="1" strokeDasharray="3 3" />
-        <text fill={t.gold} fontFamily="Unbounded, sans-serif" fontWeight="700" fontSize="7.4" letterSpacing="1.6">
-          <textPath href={`#ring${uid}`}>CHUST IT SERVIS · SERTIFIKAT · {cert.issueDate.slice(0, 4)} ·</textPath>
-        </text>
-        <polygon points={star(sealCx, sealCy, 22)} fill={t.gold} />
-        <g transform={`translate(${sealCx} ${sealCy}) scale(.028) translate(-300 -300)`} fill="none" stroke={t.gold === INK ? '#fff' : INK} strokeWidth="60">
-          {[0, 1, 2, 3].map(i => <path key={i} d={QALAMPIR} transform={`rotate(${i * 90} 300 300) translate(300 300) scale(.78) translate(-300 -300)`} />)}
-        </g>
-      </g>
+      {signers.length > 0 && <CompanyStamp uid={uid} cx={stamp.cx} cy={stamp.cy} r={stamp.r} />}
 
       {/* QR va tekshirish */}
       <g transform={`translate(${X1 - 112} 590)`}>
@@ -260,7 +250,7 @@ export function CertificateSVG({ cert, verifyUrl, className, title }: Certificat
       </g>
       <g fontFamily="Onest, sans-serif" textAnchor="end">
         <text x={X1 - 136} y="660" fill={INK} fontSize="12.5" fontWeight="600">Haqiqiyligini tekshiring</text>
-        <text x={X1 - 136} y="678" fill={MUTED} fontSize="11.5">QR-kodni skanerlang yoki oching:</text>
+        <text x={X1 - 136} y="678" fill={MUTED} fontSize="11.5">QR-kod yoki havola orqali:</text>
         <text x={X1 - 136} y="694" fill={MUTED} fontSize="11.5">{siteHost}/sertifikat/</text>
         <text x={X1 - 136} y="714" fill={INK} fontSize="13" fontWeight="700" letterSpacing="1.2">{cert.code || '— — —'}</text>
       </g>
