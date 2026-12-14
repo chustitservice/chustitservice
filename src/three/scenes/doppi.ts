@@ -154,15 +154,19 @@ const createDoppiScene: SceneFactory = ({ renderer, coarse }) => {
   const beads: [number, number, number][] = [[300, 186, 10], [318, 150, 7], [287, 148, 6]];
   const rand = rng(1984);
   const satinLists: ReturnType<typeof satin>[] = [];
-  for (const r of SIDES) {
+  // Har bir qalampirning oʻz materiallari: set('focus', i) da faqat oʻsha qalampir yonadi
+  const lobeFills = SIDES.map((_, i) => (i ? lobeFill.clone() : lobeFill));
+  const lobeCords = SIDES.map((_, i) => (i ? saffron.clone() : saffron));
+  const glowColor = new Color('#ffb22e'), fillColor = new Color('#161c3a');
+  SIDES.forEach((r, li) => {
     const outerPts = outer.map(p => toU(lobe(p, r)));
     relief.add(thread(outerPts, 0.028, true, silkCord));
     const innerPts = inner.map(p => toU(lobe(p, r)));
-    relief.add(thread(innerPts, 0.015, true, saffron));
+    relief.add(thread(innerPts, 0.015, true, lobeCords[li]));
     // Ip qalinligi oraliqdan biroz katta — choklar orasidan mato koʻrinmaydi
     const count = Math.round((pathLength(outerPts, true) / 0.026) * density);
     satinLists.push(satin(outerPts, innerPts, { count, radius: 0.017 / Math.sqrt(density), z: 0.012, rand }));
-    const fill = new Mesh(new ShapeGeometry(new Shape(innerPts), 8), lobeFill);
+    const fill = new Mesh(new ShapeGeometry(new Shape(innerPts), 8), lobeFills[li]);
     fill.position.z = 0.004;
     relief.add(fill);
     for (const [x, y, rad] of beads) {
@@ -173,7 +177,7 @@ const createDoppiScene: SceneFactory = ({ renderer, coarse }) => {
       bead.scale.z = 0.7;
       relief.add(bead);
     }
-  }
+  });
   // Toʻrt qalampirning atlas choklari bitta InstancedMesh'da, tikish tartibida aralashtirilgan
   const satinMesh: InstancedMesh = instanced(strandGeo, silk, interleave(satinLists));
   const satinTotal = satinMesh.count;
@@ -202,6 +206,12 @@ const createDoppiScene: SceneFactory = ({ renderer, coarse }) => {
 
   // --- Holat ---
   let revealAt = -1, wantReveal = false, scrollTarget = 0, scroll = 0;
+  // Tanlangan qalampir (−1 — hech biri) va har birining yonish darajasi 0…1
+  let focus = -1;
+  const glow = SIDES.map(() => 0);
+  const tilt = { x: 0, y: 0 };
+  // Qalampir yoʻnalishi (SVG: 0 — yuqori, soat yoʻnalishida): oʻsha tomon tomoshabinga biroz egiladi
+  const LOBE_DIR = [[0, 1], [1, 0], [0, -1], [-1, 0]];
   const rot = { x: 0, y: 0, z: 0 };
   const flat = 0.02;
   relief.scale.z = flat; base.scale.z = flat;
@@ -211,6 +221,7 @@ const createDoppiScene: SceneFactory = ({ renderer, coarse }) => {
     set(k, v) {
       if (k === 'reveal') wantReveal = v > 0;
       if (k === 'scroll') scrollTarget = clamp01(v);
+      if (k === 'focus') focus = v >= 0 && v < SIDES.length ? Math.round(v) : -1;
     },
     update({ time, delta, pointer }) {
       if (wantReveal && revealAt < 0) revealAt = time;
@@ -230,8 +241,18 @@ const createDoppiScene: SceneFactory = ({ renderer, coarse }) => {
       const tx = pose * (-0.34 - pointer.y * 0.22 + Math.sin(time * 0.55) * 0.04 * sway) - scroll * 0.25;
       const ty = pose * (0.3 + pointer.x * 0.32 + Math.cos(time * 0.42) * 0.05 * sway);
       const tz = pose * (0.05 + Math.sin(time * 0.3) * 0.015) + scroll * 0.55;
-      rot.x = damp(rot.x, tx, 4, delta);
-      rot.y = damp(rot.y, ty, 4, delta);
+      // Tanlangan qalampir yonadi va emblema oʻsha tomonga biroz egiladi
+      const [fx, fy] = focus >= 0 ? LOBE_DIR[focus] : [0, 0];
+      tilt.x = damp(tilt.x, fy * 0.16 * pose, 5, delta);
+      tilt.y = damp(tilt.y, -fx * 0.16 * pose, 5, delta);
+      for (let i = 0; i < glow.length; i++) {
+        glow[i] = damp(glow[i], i === focus ? 1 : 0, 7, delta);
+        lobeFills[i].color.copy(fillColor).lerp(glowColor, glow[i] * 0.9);
+        lobeFills[i].emissive.copy(glowColor).multiplyScalar(glow[i] * 0.25);
+        lobeCords[i].emissive.copy(glowColor).multiplyScalar(glow[i] * 0.35);
+      }
+      rot.x = damp(rot.x, tx + tilt.x, 4, delta);
+      rot.y = damp(rot.y, ty + tilt.y, 4, delta);
       rot.z = damp(rot.z, tz, 4, delta);
       emblem.rotation.set(rot.x, rot.y, rot.z);
       emblem.position.y = -scroll * 0.7 + pose * Math.sin(time * 0.8) * 0.05;
