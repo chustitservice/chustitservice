@@ -22,7 +22,7 @@ export function archRow(x0: number, x1: number, y: number, count: number, h: num
 }
 
 /** 8 qirrali yulduz (ikki kvadrat) */
-function star(cx: number, cy: number, r: number) {
+export function star(cx: number, cy: number, r: number) {
   const pts: string[] = [];
   for (let i = 0; i < 16; i++) {
     const a = (Math.PI / 8) * i - Math.PI / 2;

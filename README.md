@@ -45,6 +45,25 @@ Jamoa rasmlari: `public/team/ism.jpg` ga qoʻying va `photo: '/team/ism.jpg'` de
 - `render.yaml` — Render Blueprint (hosting sozlamalari)
 - `src/pages/*` — sahifalar, `src/lib/transition.tsx` — sahifalararo parda animatsiyasi
 - `static-v1/` — birinchi statik versiya (arxiv)
+- `src/three/*` — Three.js 3D sahnalar (pastga qarang)
+
+## 3D (Three.js)
+
+Bosh sahifadagi doʻppi emblemasi kuchli qurilmalarda 3D koʻrinishga oʻtadi. Avval SVG "tikilish" animatsiyasi oʻynaydi, keyin baxmal asos va boʻrtib chiqqan ipak iplardan iborat 3D emblema uning oʻrnini egallaydi. Emblema sichqoncha va scroll bilan buriladi.
+
+- `src/three/ThreeStage.tsx` — universal komponent: zaxira (SVG) koʻrsatadi, 3D'ni kerak boʻlganda yuklaydi, xatoda zaxiraga qaytadi
+- `src/three/runtime.ts` — renderer, kadr sikli (ekrandan chiqsa toʻxtaydi), oʻlcham, tozalash
+- `src/three/capability.ts` — qurilma tekshiruvi: reduced-motion, Save-Data, < 4 GB xotira yoki WebGL2 yoʻq boʻlsa 3D oʻchadi
+- `src/three/scenes/doppi.ts` — doʻppi sahnasi (geometriya `motifs.tsx` dagi SVG yoʻllaridan quriladi)
+
+Three.js (~146 KB gzip) alohida chunk boʻlib yuklanadi; asosiy bundle'ga atigi ~1 KB qoʻshilgan. Sinash uchun: `?3d=0` — 3D'ni oʻchiradi, `?3d=1` — kuchsiz qurilmada ham yoqadi.
+
+**Yangi sahna qoʻshish:** `src/three/scenes/` da `SceneFactory` ni default eksport qiling (`scene`, `camera`, `update()` qaytaradi), keyin:
+
+```tsx
+const loadScene = () => import('../three/scenes/mening-sahnam'); // modul darajasida
+<ThreeStage load={loadScene}><ZaxiraSvg /></ThreeStage>
+```
 
 ## Admin panel
 

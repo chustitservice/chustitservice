@@ -1,19 +1,27 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { gsap, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
 import { TLink } from './TLink';
 import { DoppiEmblem } from './motifs';
 import { useContent } from '../lib/content';
 import { TrustBadge } from './Documents';
+import { ThreeStage } from '../three/ThreeStage';
+import type { StageHandle } from '../three/types';
+
+// Modul darajasida: ThreeStage effekti har renderda qayta ishga tushmasin
+const loadDoppi = () => import('../three/scenes/doppi');
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const { hero } = useContent();
+  const scene3d = useRef<StageHandle | null>(null);
+  // SVG 'tikilish' animatsiyasi tugagach 3D doʻppi uning oʻrnini egallaydi
+  const [introDone, setIntroDone] = useState(false);
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
       const split = SplitText.create('.hero-title', { type: 'lines', mask: 'lines', linesClass: 'line' });
-      const tl = gsap.timeline({ delay: .15 });
+      const tl = gsap.timeline({ delay: .15, onComplete: () => setIntroDone(true) });
 
       // Doʻppi "tikiladi": avval asos, keyin ramka, ravoqlar, qalampirlar
       tl.from('.dp-base', { scale: .6, opacity: 0, rotation: -12, transformOrigin: '50% 50%', duration: 1.1, ease: 'expo.out' }, 0)
@@ -31,7 +39,10 @@ export function Hero() {
       // Scrollda doʻppi sekin buriladi va kichrayadi
       gsap.to('.hero-emblem', {
         rotation: 18, scale: .9, yPercent: 8, ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+        scrollTrigger: {
+          trigger: root.current, start: 'top top', end: 'bottom top', scrub: true,
+          onUpdate: self => scene3d.current?.set('scroll', self.progress), // 3D ham scroll bilan buriladi
+        },
       });
 
       // Sichqoncha bilan yengil parallaks (faqat koʻrsatkichli qurilmalar)
@@ -64,9 +75,9 @@ export function Hero() {
       </div>
 
       <figure className="hero-figure">
-        <div className="hero-emblem-wrap">
+        <ThreeStage className="hero-emblem-wrap" load={loadDoppi} revealed={introDone} handleRef={scene3d}>
           <DoppiEmblem className="hero-emblem" />
-        </div>
+        </ThreeStage>
         <figcaption className="hero-note">
           Chust doʻppisining toʻrt qalampiri — kompaniyamizning toʻrt yoʻnalishi
         </figcaption>
