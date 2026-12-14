@@ -1,10 +1,13 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { gsap, ScrollTrigger, MOTION_OK } from './gsap';
 import { scrollTop, scrollToId } from './scroll';
 import { preload } from './routes';
 import { useRefreshContent } from './content';
-import { ArchStrip, DoppiMark } from '../components/motifs';
+import '../styles/trim.css';
+
+// Parda teksturalari (Three.js'da pishirilgan kashta, src/three/bake/trim.ts) — birinchi oʻtishda ham tayyor tursin
+const CURTAIN_TEXTURES = ['/textures/trim-ink.webp', '/textures/trim-ink-mask.webp', '/textures/doppi-mark.webp'];
 
 type Go = (to: string) => void;
 const Ctx = createContext<Go>(() => {});
@@ -26,6 +29,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const pending = useRef(false);
   const busy = useRef(false);
   const refreshContent = useRefreshContent();
+
+  useEffect(() => {
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    ric(() => CURTAIN_TEXTURES.forEach(src => { new Image().src = src; }));
+  }, []);
 
   const go = useCallback<Go>(to => {
     const url = new URL(to, window.location.origin);
@@ -83,9 +91,9 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={go}>
       {children}
       <div className="curtain" ref={curtain} aria-hidden="true">
-        <ArchStrip className="curtain-edge curtain-edge-top" />
-        <DoppiMark className="curtain-mark" />
-        <ArchStrip className="curtain-edge curtain-edge-bottom" />
+        <div className="trim trim-ink curtain-edge curtain-edge-top" />
+        <img className="curtain-mark" src="/textures/doppi-mark.webp" alt="" width={88} height={88} decoding="async" />
+        <div className="trim trim-ink curtain-edge curtain-edge-bottom" />
       </div>
     </Ctx.Provider>
   );

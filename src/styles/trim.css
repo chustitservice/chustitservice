@@ -1,0 +1,39 @@
+/* =====================================================================
+   Ravoq jiyagi — Three.js'da "pishirilgan" kashta teksturasi.
+   Manba: src/three/bake/trim.ts (zanjir chok, tilla munchoq, eshilgan kordon, soyalar).
+   Plitka 272×56 CSS px (8 ravoq), 3× aniqlikda; gorizontal choksiz takrorlanadi.
+   ::after — jilo: faqat iplar ustidan (niqob) oʻtadigan yorugʻlik, scroll bilan siljiydi.
+   ===================================================================== */
+.trim {
+  position: relative; width: 100%; height: 56px; flex: none;
+  background: url(/textures/trim-ink.webp) repeat-x 0 0 / 272px 56px;
+}
+.trim-paper { background-image: url(/textures/trim-paper.webp); }
+
+.trim::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url(/textures/trim-ink-mask.webp) repeat-x 0 0 / 272px 56px;
+  mask: url(/textures/trim-ink-mask.webp) repeat-x 0 0 / 272px 56px;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 30%, rgba(255,244,220,.85) 50%, rgba(255,255,255,0) 70%) no-repeat;
+  background-size: 35% 100%;
+  /* 160% → −60%: yorugʻlik chiziq tashqarisidan kirib, narigi tomondan chiqadi */
+  background-position: var(--sheen, 160%) 0;
+  mix-blend-mode: screen;
+}
+.trim-paper::after {
+  -webkit-mask-image: url(/textures/trim-paper-mask.webp);
+  mask-image: url(/textures/trim-paper-mask.webp);
+  /* Och fonda to'q iplar: screen ularni oqartirib yuboradi — overlay rangni saqlab, ipakdek yaltiratadi */
+  background-image: linear-gradient(105deg, rgba(255,255,255,0) 30%, rgba(255,250,235,.75) 50%, rgba(255,255,255,0) 70%);
+  mix-blend-mode: overlay;
+}
+
+/* Sahifa oʻtish pardasi: parda ochilganda jilo bir marta oʻtadi */
+.curtain-edge.trim { height: 56px; }
+.curtain .trim::after { animation: trim-sheen 1.3s cubic-bezier(.5, 0, .3, 1) .15s both; }
+@keyframes trim-sheen { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+img.curtain-mark { object-fit: contain; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .45)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .trim::after { display: none; }
+}

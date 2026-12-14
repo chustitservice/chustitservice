@@ -57,6 +57,12 @@ Bosh sahifadagi doʻppi emblemasi kuchli qurilmalarda 3D koʻrinishga oʻtadi. A
 - `src/three/scenes/doppi.ts` — doʻppi sahnasi (geometriya `motifs.tsx` dagi SVG yoʻllaridan quriladi)
 - `src/three/scenes/knife.ts` — "Chust pichogʻidek oʻtkir himoya" boʻlimidagi 3D pichoq: ponasimon poʻlat tigʻ, jez gulband, suyak va kobalt dasta, charm qin. Scroll bilan qindan sugʻuriladi, aks tigʻ boʻylab yuguradi, uchida yaltiraydi
 
+**Pishirilgan teksturalar.** Ravoq jiyagi (boʻlimlar orasidagi tasma) va sahifa oʻtish pardasi ham Three.js'da kashta sifatida render qilingan: zanjir chok, tilla munchoqlar, eshilgan kordon va ularning soyalari. Ular bir marta render qilinib, `public/textures/*.webp` fayllariga saqlangan, shuning uchun sayt ularni oddiy rasm kabi yuklaydi (GPU yuki yoʻq). Scroll qilganda iplar ustidan jilo oʻtadi. Dizayn oʻzgarsa, qayta yaratish uchun `npm run dev` ni ishga tushirib, brauzer konsolida bajaring:
+
+```js
+await import('/src/three/bake/trim.ts').then(m => m.bakeAll())
+```
+
 Three.js (~146 KB gzip) alohida chunk boʻlib yuklanadi; asosiy bundle'ga atigi ~1 KB qoʻshilgan. Sinash uchun: `?3d=0` — 3D'ni oʻchiradi, `?3d=1` — kuchsiz qurilmada ham yoqadi.
 
 **Yangi sahna qoʻshish:** `src/three/scenes/` da `SceneFactory` ni default eksport qiling (`scene`, `camera`, `update()` qaytaradi), keyin:

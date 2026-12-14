@@ -1,5 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 /**
  * Dev serverda /api/* — productiondagi Vercel funksiyasi bilan bir xil Hono ilovasi.
@@ -65,11 +67,34 @@ function api(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * Faqat dev server: Three.js'da "pishirilgan" teksturalarni public/textures/ ga yozadi
+ * (src/three/bake/trim.ts → bakeAll()). Production build'ga kirmaydi.
+ */
+function bake(): Plugin {
+  return {
+    name: 'chust-bake',
+    apply: 'serve',
+    configureServer(s) {
+      s.middlewares.use('/__bake', async (req, res) => {
+        const name = new URL(req.url ?? '', 'http://localhost').searchParams.get('name') ?? '';
+        if (req.method !== 'POST' || !/^[a-z0-9-]+\.webp$/.test(name)) { res.statusCode = 400; res.end('POST ?name=fayl.webp'); return; }
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const dir = resolve(s.config.root, 'public/textures');
+        await mkdir(dir, { recursive: true });
+        await writeFile(resolve(dir, name), Buffer.concat(chunks));
+        res.end('ok');
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // '' prefiksi — VITE_ boʻlmagan oʻzgaruvchilarni ham oʻqiydi (faqat serverda qoladi)
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), api(env)],
+    plugins: [react(), api(env), bake()],
     server: { port: 5173 },
   };
 });
