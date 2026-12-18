@@ -95,10 +95,12 @@ const createDoppiScene: SceneFactory = ({ renderer, coarse }) => {
   const silk = new MeshPhysicalMaterial(silkProps);
   const silkCord = new MeshPhysicalMaterial({ ...silkProps, normalMap: twist, normalScale: new Vector2(0.6, 0.6) });
   const silkDim = new MeshPhysicalMaterial({ ...silkProps, color: '#8790b3', sheen: 0.4 });
+  // Haqiqiy Chust doʻppisi — qora baxmalda faqat oq ipak: ichki kordon ham ipak (biroz xiraroq)
   const saffron = new MeshPhysicalMaterial({
-    color: '#ffb22e', roughness: 0.4, sheen: 0.6, sheenColor: new Color('#ffe2a8'), normalMap: twist, normalScale: new Vector2(0.5, 0.5),
+    color: '#c9cfe6', roughness: 0.42, sheen: 0.6, sheenColor: new Color('#ffffff'), normalMap: twist, normalScale: new Vector2(0.5, 0.5),
   });
-  const gold = new MeshStandardMaterial({ color: '#ffb22e', metalness: 0.85, roughness: 0.26 });
+  // Munchoq va yulduz: oltin emas, sadaf (oq, yumshoq yaltiroq)
+  const gold = new MeshPhysicalMaterial({ color: '#eef1f8', metalness: 0.1, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.4, sheenColor: new Color('#ffffff') });
   const lobeFill = new MeshStandardMaterial({ color: '#161c3a', roughness: 0.85 });
   const coreMat = new MeshStandardMaterial({ color: '#0a0d1c', roughness: 0.6 });
 

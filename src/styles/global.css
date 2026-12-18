@@ -107,33 +107,82 @@ section:focus { outline: none; }
 .mobile-menu a { font: 600 var(--t-md)/1.2 var(--f-display); text-decoration: none; padding: .7rem 0; border-bottom: 1px solid rgba(255,255,255,.1); }
 .mobile-menu .mobile-phone { border: 0; margin-top: .6rem; font: 500 var(--t-base)/1.4 var(--f-body); color: var(--saffron); }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: "Qora baxmal, oq ipak" ----------
+   Tun koʻki fon (doʻppi baxmali), oq ipak matn, zaʼfaron — faqat bitta ip.
+   Sarlavha Unbounded 500: 800 qalinlik bu oʻlchamda oʻyinchoqdek koʻrinardi. */
 .hero {
+  --h-night: #10153a;
+  --h-silk: #eef1f8;
+  --h-silver: #9aa3c7;
+  --h-rule: rgba(238, 241, 248, .14);
   min-height: 100svh;
   background:
-    radial-gradient(60% 70% at 78% 50%, rgba(255,255,255,.12), transparent 70%),
-    var(--cobalt);
-  color: #fff;
+    radial-gradient(55% 65% at 74% 42%, rgba(75, 95, 214, .30), transparent 70%),
+    radial-gradient(40% 50% at 10% 100%, rgba(35, 64, 232, .16), transparent 70%),
+    var(--h-night);
+  color: var(--h-silk);
   display: grid;
-  grid-template-columns: 1.1fr .9fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  grid-template-rows: 1fr auto;
   align-items: center;
-  gap: 3rem;
-  padding: 8rem var(--pad) 4rem;
+  column-gap: 3rem;
+  padding: 7.5rem var(--pad) 0;
   overflow: hidden;
   position: relative;
 }
-.hero-title { font-size: var(--t-hero); font-weight: 800; letter-spacing: -.035em; max-width: 11ch; }
-.hero-title .line { padding-bottom: .06em; }
-/* "Chust" — zaʼfaron rangda, ostida toʻlqinsimon kashta choki */
-.hero-chust { position: relative; display: inline-block; color: var(--saffron); }
-.hero-stitch { position: absolute; left: 0; bottom: -.02em; width: 100%; height: .16em; overflow: visible; pointer-events: none; }
-.hero-stitch path { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; }
-.hero-title .word { cursor: default; }
-.hero-lead { margin-top: 1.8rem; font-size: var(--t-md); line-height: 1.5; max-width: 34ch; color: rgba(255,255,255,.84); }
-.hero-actions { margin-top: 2.4rem; display: flex; flex-wrap: wrap; gap: .8rem; }
+.hero-copy { align-self: center; padding-block: 2rem; }
+/* Ikki qator: "Raqamli yechimlar / Chustdan boshlanadi" — eng uzun qator ≈ 12.9em, ustun kengligiga moslangan */
+.hero-title {
+  font-size: clamp(2.3rem, 4vw, 3.75rem); font-weight: 500; line-height: 1.08;
+  letter-spacing: -.028em; color: var(--h-silk); text-wrap: balance;
+}
+.hero-title .line { padding-bottom: .08em; }
+/* "Chust" — rang bir xil, ostida zaʼfaron kashta ipi (uzuq chok) */
+.hero-chust { position: relative; display: inline-block; }
+.hero-stitch { position: absolute; left: 0; bottom: -.04em; width: 100%; height: .12em; overflow: visible; pointer-events: none; }
+.hero-stitch path { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 9 7; vector-effect: non-scaling-stroke; }
+.hero-lead { margin-top: 1.5rem; font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.55; max-width: 46ch; color: rgba(238, 241, 248, .74); }
+.hero-actions { margin-top: 2.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; }
+.hero-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px;
+  padding: .95rem 1.4rem; border-radius: 10px; text-decoration: none;
+  font: 600 var(--t-base)/1 var(--f-body); color: var(--h-night); background: var(--h-silk);
+  transition: background-color .2s, color .2s;
+}
+.hero-cta:hover { background: #fff; color: var(--cobalt); }
+.hero-link {
+  color: var(--h-silk); font-weight: 500; text-decoration: underline; text-decoration-color: rgba(238, 241, 248, .35);
+  text-underline-offset: .35em; text-decoration-thickness: 1px; transition: text-decoration-color .2s;
+}
+.hero-link:hover { text-decoration-color: var(--saffron); }
+.hero-cta:focus-visible, .hero-link:focus-visible, .hero-dir:focus-visible { outline: 2px solid var(--saffron); outline-offset: 4px; }
+
+/* Pastki tasma: toʻrt yoʻnalish + rasmiy maqom */
+.hero-dirs {
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 2.5rem; border-top: 1px solid var(--h-rule);
+}
+.hero-dir {
+  display: grid; gap: .45rem; align-content: start; padding: 1.4rem 1.5rem 1.8rem 0; margin-right: 1.5rem;
+  text-decoration: none; color: inherit; border-top: 2px solid transparent; margin-top: -1px;
+  transition: border-color .25s;
+}
+.hero-dir + .hero-dir { padding-left: 1.5rem; border-left: 1px solid var(--h-rule); margin-left: -1.5rem; }
+.hero-dir:hover { border-top-color: var(--saffron); }
+.hero-dir-head { display: flex; align-items: center; gap: .55rem; font: 600 1rem/1.2 var(--f-body); color: var(--h-silk); }
+.hero-dir-head svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--saffron); stroke-width: 22; }
+.hero-dir-text { font-size: .875rem; line-height: 1.5; color: var(--h-silver); max-width: 34ch; }
+/* Rasmiy maqom — tugmalar ostida, ingichka chiziq bilan ajratilgan sokin qator */
+.hero-trust { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--h-rule); max-width: 46ch; }
+.hero .trust-badge { background: transparent; padding: 0; margin-top: 0; box-shadow: none; }
+/* Zaxira SVG doʻppi ham oq ipakda: oltin rang yoʻq (3D bilan bir xil) */
+.hero .dp-lobe-in { stroke: rgba(238, 241, 248, .75); }
+.hero .dp-dot, .hero .dp-star { fill: var(--h-silk); }
+.hero .trust-badge svg { width: 30px; height: 30px; }
+.hero .trust-badge small { color: var(--h-silver); }
 
 .hero-figure { margin: 0; }
-.hero-emblem-wrap { width: min(100%, 520px); margin-inline: auto; }
+.hero-emblem-wrap { width: min(100%, 470px); margin-inline: auto; }
 .hero-emblem { width: 100%; overflow: visible; filter: drop-shadow(0 40px 60px rgba(10,13,28,.45)); }
 /* 3D sahna (src/three/ThreeStage.tsx): canvas zaxira SVG ustida turadi.
    Canvas qutidan 1.4 baravar katta — emblema burilganda burchaklari kesilmaydi. */
@@ -148,7 +197,6 @@ section:focus { outline: none; }
   border-radius: 50%; background: radial-gradient(closest-side, rgba(10,13,28,.5), transparent); opacity: 0; transition: opacity 1s ease .3s;
 }
 .hero-emblem-wrap[data-three="on"]::after { opacity: 1; }
-.hero-note { margin: 1.6rem auto 0; max-width: 30ch; text-align: center; font-size: var(--t-sm); color: rgba(255,255,255,.72); }
 
 /* Doʻppi emblemasi */
 .dp-base { fill: var(--doppi); }
@@ -400,8 +448,12 @@ section:focus { outline: none; }
   .burger[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
   .burger[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
 
-  .hero { grid-template-columns: 1fr; padding-top: 7rem; }
-  .hero-emblem-wrap { width: min(80%, 380px); }
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding-top: 7rem; }
+  .hero-emblem-wrap { width: min(72%, 340px); }
+  .hero-dirs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2rem; }
+  .hero-dir, .hero-dir + .hero-dir { margin: 0; padding: 1.2rem 1rem 1.2rem 0; border-left: 0; }
+  .hero-dir:nth-child(even) { padding-left: 1rem; border-left: 1px solid var(--h-rule); }
+  .hero-dir:nth-child(n+3) { border-top: 1px solid var(--h-rule); }
   .dirs-inner { grid-template-columns: 1fr; gap: 2rem; }
   .dirs-side { position: static; }
   .dirs-emblem, .dirs-index { display: none; }
@@ -422,7 +474,10 @@ section:focus { outline: none; }
 @media (max-width: 560px) {
   .steps { grid-template-columns: 1fr; }
   .c-name { font-size: var(--t-md); }
-  .hero-actions .btn { width: 100%; }
+  .hero-cta { width: 100%; }
+  .hero-actions { gap: 1rem; }
+  .hero-actions .hero-link { margin-inline: auto; }
+  .hero-dir-text { font-size: .8125rem; }
   .knife-svg { width: 150%; margin-left: -10%; }
 }
 
