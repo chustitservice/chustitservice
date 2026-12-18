@@ -32,7 +32,7 @@ export const company = {
 
 export const hero = {
   title: 'Raqamli yechimlar Chustdan boshlanadi',
-  lead: 'Biz IT mutaxassislar tayyorlaymiz, axborot tizimlarini himoya qilamiz va davlat hamda xususiy tashkilotlar uchun dasturiy mahsulotlar yaratamiz.',
+  lead: 'Davlat va xususiy tashkilotlar uchun dasturlar va axborot tizimlari yaratamiz, ularni himoyalaymiz — va bu ishni qila oladigan mutaxassislarni Chustning oʻzida tayyorlaymiz.',
 };
 
 export const mission =
