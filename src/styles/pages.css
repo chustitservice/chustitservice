@@ -573,3 +573,49 @@ a.cp-value:hover { color: var(--cobalt); }
   .cv-form { grid-template-columns: 1fr; }
   .cv-form .btn { width: 100%; }
 }
+
+/* ---------- Davlat dasturlari (/hamkorlik) ---------- */
+.pt-who, .pt-partners, .pt-programs, .pt-results { padding: 6rem var(--pad) 0; }
+.pt-who-note { margin: 1.6rem 0 0; max-width: 62ch; color: rgba(14,20,48,.72); }
+.pt-who-note a { color: var(--cobalt); }
+
+.pt-list { list-style: none; margin: 2.5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.pt-item { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 2rem; padding: 2rem 0; border-bottom: 1px solid var(--line); }
+.pt-name { margin: 0; font: 600 var(--t-base)/1.35 var(--f-display); color: var(--cobalt); }
+.pt-item h3 { font-size: var(--t-md); line-height: 1.25; max-width: 30ch; }
+.pt-item p:not(.pt-name) { margin: .7rem 0 0; color: rgba(14,20,48,.75); max-width: 68ch; }
+
+.pt-programs-head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+.pt-programs .btn-ghost { border-color: var(--line); color: var(--ink); }
+.pt-programs .btn-ghost:hover { border-color: var(--ink); background: transparent; }
+.pt-program-list { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+.pt-program-list li { display: flex; gap: .8rem; align-items: baseline; padding: .95rem 0; border-top: 1px solid var(--line); font-weight: 500; font-size: var(--t-md); }
+.pt-program-list li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); background: var(--saffron); flex: none; }
+
+.pt-results-text { margin: 1.6rem 0 0; font: 500 clamp(1.3rem, 2.4vw, 2rem)/1.3 var(--f-display); letter-spacing: -.02em; max-width: 34ch; }
+.pt-mission { margin: 1.6rem 0 0; color: rgba(14,20,48,.7); max-width: 60ch; }
+
+/* Akademiya sahifasidagi tasma */
+.ac-gov {
+  margin: 0 var(--gutter) 1.5rem; padding: 2.2rem var(--pad); border-radius: var(--radius-l);
+  background: var(--cobalt); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; flex-wrap: wrap;
+}
+.ac-gov h2 { font-size: var(--t-lg); line-height: 1.2; max-width: 26ch; }
+.ac-gov p { margin: .7rem 0 0; color: rgba(255,255,255,.8); max-width: 60ch; }
+
+@media (max-width: 960px) {
+  .pt-item { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+}
+@media (max-width: 640px) {
+  .pt-who, .pt-partners, .pt-programs, .pt-results { padding-top: 4.5rem; }
+  .pt-list { margin-top: 1.75rem; }
+  .pt-item { padding: 1.4rem 0; }
+  .pt-item h3 { font-size: 1.15rem; }
+  .pt-item p:not(.pt-name) { font-size: .95rem; line-height: 1.55; }
+  .pt-program-list { grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
+  .pt-program-list li { font-size: 1rem; padding: .8rem 0; }
+  .pt-programs-head .btn { width: 100%; }
+  .ac-gov { margin-top: 2.5rem; padding: 1.75rem 1.25rem; border-radius: 22px; }
+  .ac-gov h2 { font-size: 1.3rem; }
+  .ac-gov .btn { width: 100%; }
+}

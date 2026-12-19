@@ -23,6 +23,7 @@ export const loaders = {
   '/haqida': reloadOnStaleChunk(() => import('../pages/About')),
   '/aloqa': reloadOnStaleChunk(() => import('../pages/Contact')),
   '/sertifikat': reloadOnStaleChunk(() => import('../pages/Verify')),
+  '/hamkorlik': reloadOnStaleChunk(() => import('../pages/Partnership')),
 } as const;
 
 export const notFoundLoader = reloadOnStaleChunk(() => import('../pages/NotFound'));

@@ -375,3 +375,51 @@ export const budgets = ['Hali bilmayman', '10 mln soʻmgacha', '10–50 mln soʻ
 export const deadlines = ['Shoshilinch', '1 oy ichida', '1–3 oy', '3 oydan ortiq', 'Muddat yoʻq'];
 export const studyTimes = ['Ertalab', 'Tushdan keyin', 'Kechqurun', 'Dam olish kunlari'];
 export const contactChannels = ['Qoʻngʻiroq', 'Telegram'] as const;
+
+/* ---------------- Davlat tashkilotlari bilan hamkorlik (/hamkorlik) ---------------- */
+
+export const partnership = {
+  title: 'Davlat tashkilotlari bilan hamkorlik',
+  lead: 'Chust tumanida aholini zamonaviy IT kasblariga oʻqitish, yoshlar va xotin-qizlarning kasbiy salohiyatini oshirish hamda bandligini taʼminlash boʻyicha loyihalarni davlat tashkilotlari va mahalliy idoralar bilan birga amalga oshiramiz.',
+  audiences: ['Ishsiz fuqarolar', 'Yoshlar', 'Xotin-qizlar', 'Ijtimoiy himoyaga muhtoj oilalar aʼzolari'],
+  partners: [
+    {
+      name: 'Bandlik organlari',
+      title: 'Vaucher asosida oʻqitish',
+      text: 'Ishsiz fuqarolar davlat tomonidan belgilangan vaucher mexanizmi asosida talab yuqori boʻlgan zamonaviy kasblarga oʻqitiladi. Ular IT sohasida kasbiy bilim va amaliy koʻnikmalarni egallab, mehnat bozorida raqobatbardosh mutaxassisga aylanadi.',
+    },
+    {
+      name: 'PQ-49-son qaror ijrosi',
+      title: 'Ijtimoiy qoʻllab-quvvatlashga muhtoj aholi uchun raqamli taʼlim',
+      text: 'Oʻzbekiston Respublikasi Prezidentining 2026-yil 5-fevraldagi PQ-49-son qarorida belgilangan vazifalar doirasida ijtimoiy qoʻllab-quvvatlashga muhtoj aholini zamonaviy kasblarga oʻqitamiz, raqamli savodxonligini oshiramiz va bandligiga koʻmaklashamiz. Bu yoʻnalishda Raqamli taʼlimni rivojlantirish markazi, Yoshlar ishlari agentligining tuman boʻlimi, tuman hokimligi va mahalla tizimi bilan birga ishlaymiz.',
+    },
+    {
+      name: 'Yoshlar ishlari agentligi',
+      title: 'Yoshlarni IT kasblariga yoʻnaltirish',
+      text: 'Yoshlarni zamonaviy IT kasblariga yoʻnaltiramiz, bilim va koʻnikmalarini rivojlantiramiz, iqtidorli hamda ishsiz yoshlarni kasbga oʻqitib, keyinchalik ishga joylashishiga koʻmaklashamiz.',
+    },
+    {
+      name: 'Raqamli taʼlimni rivojlantirish markazi',
+      title: 'Raqamli taʼlimni ommalashtirish',
+      text: 'Zamonaviy taʼlim texnologiyalarini joriy etish, IT yoʻnalishlarida oʻquv dasturlarini rivojlantirish va aholining raqamli savodxonligini oshirish boʻyicha birgalikda tashabbuslar ilgari suramiz.',
+    },
+    {
+      name: 'Tuman hokimligi va mahalla tizimi',
+      title: 'Mahallalarda manzilli ish',
+      text: 'Mahallalardagi ishsiz fuqarolar, yoshlar, xotin-qizlar va ijtimoiy himoyaga muhtoj oilalar aʼzolarini aniqlab, ularni oʻquv dasturlariga jalb qilamiz, kasbga yoʻnaltiramiz va oʻqishni tamomlagach ishga joylashishiga koʻmaklashamiz.',
+    },
+  ],
+  programs: [
+    'Kompyuter savodxonligi',
+    'Frontend va Backend dasturlash',
+    'Kompyuter grafikasi va dizayn',
+    'Kiberxavfsizlik va axborot xavfsizligi',
+    'Sunʼiy intellekt texnologiyalari',
+    'No-Code texnologiyalari',
+    'Tarmoq va tizim administratsiyasi',
+    'Dasturiy mahsulotlar ishlab chiqish',
+  ],
+  results: 'Hududda raqamli taʼlim imkoniyatlarini kengaytirish, malakali IT mutaxassislarini tayyorlash, ishsizlikni kamaytirish, yoshlar va xotin-qizlarning iqtisodiy faolligini oshirish hamda ularning barqaror daromad manbaiga ega boʻlishiga koʻmaklashish.',
+  mission: 'Taʼlim, innovatsiya va raqamli texnologiyalar orqali hududning ijtimoiy-iqtisodiy rivojlanishiga munosib hissa qoʻshishni maqsad qilganmiz.',
+  slogan: 'Raqamli taʼlim, zamonaviy kasb va barqaror kelajak sari',
+};

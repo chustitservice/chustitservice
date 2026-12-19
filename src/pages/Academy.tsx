@@ -4,6 +4,7 @@ import { CTABand, Faq, PageHero, usePageTitle, useReveal } from '../components/s
 import { DoppiMark } from '../components/motifs';
 import { useGo } from '../lib/transition';
 import { scrollToId } from '../lib/scroll';
+import { TLink } from '../components/TLink';
 
 export default function Academy() {
   usePageTitle('Akademiya', 'Kompyuter savodxonligi, dasturlash, kiberxavfsizlik, grafika, sunʼiy intellekt va robototexnika kurslari Chustda.');
@@ -32,6 +33,15 @@ export default function Academy() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Davlat dasturlari: vaucher va PQ-49 asosida oʻqish */}
+      <section className="ac-gov" aria-labelledby="ac-gov-title">
+        <div>
+          <h2 id="ac-gov-title">Vaucher va davlat dasturlari asosida oʻqish</h2>
+          <p>Ishsiz fuqarolar, yoshlar va xotin-qizlar bandlik organlari, Yoshlar ishlari agentligi va mahallalar bilan hamkorlikda zamonaviy IT kasblariga oʻqitiladi.</p>
+        </div>
+        <TLink to="/hamkorlik" className="btn btn-saffron">Batafsil</TLink>
       </section>
 
       <Courses onEnroll={c => go(`/aloqa?xizmat=talim&kurs=${encodeURIComponent(c.name)}`)} />
