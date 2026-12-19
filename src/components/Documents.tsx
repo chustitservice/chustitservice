@@ -82,12 +82,13 @@ function DocViewer({ doc, onClose }: { doc: Doc | null; onClose: () => void }) {
       onCancel={e => { e.preventDefault(); onClose(); }}
       onClick={e => { if (e.target === ref.current) onClose(); }}>
       {doc && (
+        <>
+        <button type="button" className="dv-close" onClick={onClose} aria-label="Yopish"><span /><span /></button>
         <div className="dv-inner">
           <div className="dv-paper">
             <img src={cld(doc.image, 1600)} alt={`${doc.title}, ${doc.number}`} />
           </div>
           <aside className="dv-side">
-            <button type="button" className="dv-close" onClick={onClose} aria-label="Yopish"><span /><span /></button>
             <h2>{doc.title}</h2>
             {doc.text && <p>{doc.text}</p>}
             <dl>
@@ -102,6 +103,7 @@ function DocViewer({ doc, onClose }: { doc: Doc | null; onClose: () => void }) {
             </div>
           </aside>
         </div>
+        </>
       )}
     </dialog>
   );

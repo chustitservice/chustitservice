@@ -48,6 +48,7 @@ export const socials: { label: string; url: string }[] = [
 export const navLinks = [
   { to: '/xizmatlar', label: 'Xizmatlar' },
   { to: '/akademiya', label: 'Akademiya' },
+  { to: '/hamkorlik', label: 'Hamkorlik' },
   { to: '/natijalar', label: 'Natijalar' },
   { to: '/jamoa', label: 'Jamoa' },
   { to: '/haqida', label: 'Biz haqimizda' },

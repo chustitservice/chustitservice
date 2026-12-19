@@ -21,7 +21,6 @@ export function Footer() {
         <nav className="footer-col" aria-label="Sahifalar">
           <h2>Kompaniya</h2>
           {navLinks.map(l => <TLink key={l.to} to={l.to}>{l.label}</TLink>)}
-          <TLink to="/hamkorlik">Davlat dasturlari</TLink>
           <TLink to="/sertifikat">Sertifikatni tekshirish</TLink>
           <TLink to="/aloqa">Aloqa</TLink>
         </nav>

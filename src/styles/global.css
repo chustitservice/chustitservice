@@ -97,6 +97,14 @@ section:focus { outline: none; }
 }
 .nav-links a:hover { color: var(--ink); }
 .nav-links a[aria-current="true"] { color: var(--ink); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+/* Menyu bandlari va logotip hech qachon ikki qatorga boʻlinmaydi */
+.nav-links a, .nav .brand, .nav-cta { white-space: nowrap; }
+/* Kichik noutbuk/planshet (961–1140px): 6 ta band sigʻishi uchun ixchamroq */
+@media (min-width: 961px) and (max-width: 1140px) {
+  .nav { gap: 1rem; }
+  .nav-links { gap: 0; }
+  .nav-links a { padding-inline: .6rem; }
+}
 .burger { display: none; }
 
 .mobile-menu {

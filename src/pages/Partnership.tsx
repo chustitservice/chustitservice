@@ -7,7 +7,7 @@ import { partnership as P } from '../data/content';
  * Yoshlar ishlari agentligi, Raqamli taʼlim markazi, hokimlik va mahallalar.
  */
 export default function Partnership() {
-  usePageTitle('Davlat dasturlari', 'Chust IT Servis bandlik organlari, Yoshlar ishlari agentligi, hokimlik va mahallalar bilan hamkorlikda aholini vaucher asosida zamonaviy IT kasblariga oʻqitadi.');
+  usePageTitle('Hamkorlik', 'Chust IT Servis bandlik organlari, Yoshlar ishlari agentligi, hokimlik va mahallalar bilan hamkorlikda aholini vaucher asosida zamonaviy IT kasblariga oʻqitadi.');
   const reveal = useReveal<HTMLDivElement>('.reveal-group');
 
   return (
@@ -15,7 +15,7 @@ export default function Partnership() {
       <PageHero
         title={P.title}
         lead={P.lead}
-        crumbs={[{ to: '/hamkorlik', label: 'Davlat dasturlari' }]}
+        crumbs={[{ to: '/hamkorlik', label: 'Hamkorlik' }]}
       >
         <TLink to="/aloqa?xizmat=talim" className="btn btn-saffron">Oʻqish haqida maslahat olish</TLink>
       </PageHero>

@@ -464,7 +464,7 @@ a.cp-value:hover { color: var(--cobalt); }
 .dv-side dt { font-size: var(--t-sm); color: rgba(14,20,48,.55); }
 .dv-side dd { margin: .15rem 0 0; font-weight: 600; }
 .dv-actions { display: grid; gap: .6rem; margin-top: .5rem; }
-.dv-close { position: absolute; top: 1.2rem; right: 1.2rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; display: grid; place-content: center; }
+.dv-close { position: absolute; z-index: 3; top: 1.2rem; right: 1.2rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; display: grid; place-content: center; }
 .dv-close span { display: block; width: 16px; height: 2px; background: var(--ink); grid-area: 1 / 1; }
 .dv-close span:first-child { transform: rotate(45deg); }
 .dv-close span:last-child { transform: rotate(-45deg); }
